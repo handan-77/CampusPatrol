@@ -7,15 +7,20 @@ import androidx.core.content.FileProvider
 import com.campus.patrol.model.TrackPoint
 import java.io.File
 
-/** 轨迹导出 CSV 到 Downloads 并触发分享（扩展项②） */
+/** 轨迹导出 CSV 到 App 外部 files 目录并触发分享（扩展项②） */
 object CsvExporter {
+    /** 纯函数：把轨迹点序列化为 CSV 文本，便于单元测试（不涉及 Android 环境） */
+    fun buildCsv(points: List<TrackPoint>): String {
+        val sb = StringBuilder("timestamp,lat,lng\n")
+        points.forEach { sb.append(it.timestamp).append(',').append(it.lat).append(',').append(it.lng).append('\n') }
+        return sb.toString()
+    }
+
     fun export(context: Context, points: List<TrackPoint>): Uri? {
         if (points.isEmpty()) return null
         val dir = File(context.getExternalFilesDir(null), "exports").apply { mkdirs() }
         val file = File(dir, "track_${System.currentTimeMillis()}.csv")
-        val sb = StringBuilder("timestamp,lat,lng\n")
-        points.forEach { sb.append(it.timestamp).append(',').append(it.lat).append(',').append(it.lng).append('\n') }
-        file.writeText(sb.toString(), Charsets.UTF_8)
+        file.writeText(buildCsv(points), Charsets.UTF_8)
         val uri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file)
         val share = Intent(Intent.ACTION_SEND).apply {
             type = "text/csv"

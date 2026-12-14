@@ -12,6 +12,9 @@ dependencies {
     implementation("io.ktor:ktor-server-cors-jvm:2.3.12")
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.7.3")
     implementation("ch.qos.logback:logback-classic:1.5.6")
+    testImplementation("io.ktor:ktor-server-test-host-jvm:2.3.12")
+    testImplementation("junit:junit:4.13.2")
+    testImplementation(kotlin("test"))
 }
 application { mainClass.set("com.campus.backend.ApplicationKt") }
 kotlin { jvmToolchain(17) }

@@ -1,5 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <paths>
+    <!-- 拍照/相册选图落在 App 内部 Pictures 目录 -->
     <external-files-path name="patrol_photos" path="Pictures/" />
+    <!-- 缓存照片 -->
     <cache-path name="cache_photos" path="photos/" />
+    <!-- 轨迹 CSV 导出目录（CsvExporter.export 写到这里）—— 之前漏了会导致分享时崩溃 -->
+    <external-files-path name="patrol_exports" path="exports/" />
 </paths>

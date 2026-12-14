@@ -4,32 +4,40 @@
 
 ## 一、本机环境与构建（重要）
 
-实测本机：默认 java 是 JDK 21，JDK 17 已装；Android SDK 只有 platform `android-37.0`（预览），**没有 Platform 35**。
-构建前必须：
+工程规范版本（写死，保证换机器可复现）：
+- **JDK 17**（本机路径 `C:\Program Files\Eclipse Adoptium\jdk-17.0.19.10-hotspot`）
+- **Gradle 8.7**（wrapper 已配置），AGP 8.6.1 / Kotlin 2.0.21 / KSP 2.0.21-1.0.25 / Hilt 2.51.1
+- **compileSdk / targetSdk 35**（Android 15）
 
-1. Android Studio → Settings → Build/Gradle → **Gradle JDK 选 17**（Adoptium 17.0.19）。
-2. SDK Manager → SDK Platforms → 勾选 **Android 15 (API 35)** → Apply。
-3. Gradle Wrapper 已配 8.7；AGP 8.6.1 与之匹配。
-4. 验证：`./gradlew --version`（JVM 17 / Gradle 8.7）、`./gradlew :app:assembleDebug`。
+构建前必须：
+1. Android Studio → Gradle JDK 选 **17**。
+2. SDK Manager → 勾选 **Android 15 (API 35)** → Apply（本机当前只有预览版 android-37.0，需补装）。
+3. 验证：`./gradlew --version`（JVM 17 / Gradle 8.7）、`./gradlew :app:assembleDebug`。
+
+> 说明：本机当前网络访问 `dl.google.com` 不通，AGP/Compose 等 Google 仓库依赖无法下载，
+> 故 Android 模块的完整编译未在本机执行；已用逐字符状态机校验 18 个 Kotlin 文件括号配对、
+> package 与路径一致、Manifest 引用的类与资源全部存在。Android Studio 在有网络的机器上按上述步骤可直接编译。
 
 ## 二、后端启动（联网查询依赖它）
 
 ```bash
 cd backend
-gradle run          # 或 gradlew run
+./gradlew run          # Windows: gradlew.bat run
 # 监听 0.0.0.0:8080
 ```
 - 模拟器访问：`http://10.0.2.2:8080`（已写死在 AppModule.BASE_URL）
 - 真机访问：把 BASE_URL 与 `network_security_config.xml` 白名单都改成电脑局域网 IP
 
 接口：`GET /devices?room=教一-101` 返回设备 JSON；`GET /devices/{id}` 按 ID 取单个设备。
-测试数据见 `Application.kt` 的 DEVICES（含一个空教室用于演示 Empty 态）。
+测试数据见 `Application.kt` 的 DEVICES（含不存在的教室可演示 Empty 态）。
+
+**后端已实际编译通过、4 个路由测试全部通过（tests=4 failures=0 errors=0）。**
 
 ## 三、我完成的文件清单（报告第三章按此贴代码）
 
 | 功能 | 文件 | 关键函数/类 |
 |---|---|---|
-| 统一主题注解 | `CampusPatrolApp.kt` | `CampusPatrolApp`（@HiltAndroidApp） |
+| 应用入口（Hilt） | `MainActivity.kt` / `CampusPatrolApp.kt` | `@AndroidEntryPoint` / `@HiltAndroidApp` |
 | 设备数据模型 | `model/Device.kt` | `Device`（@Serializable） |
 | 网络四态 | `model/UiState.kt` | `UiState` 密封类 |
 | Room 实体 | `model/Entities.kt` | `InspectionRecord` / `Photo` / `TrackPoint` / `RecordWithPhotos` |
@@ -39,16 +47,16 @@ gradle run          # 或 gradlew run
 | 仓库层 | `data/repository/*.kt` | `DeviceRepository` / `InspectionRepository` / `TrackRepository` |
 | 依赖注入 | `di/AppModule.kt` | Retrofit + converter / Room / DataStore 提供者 |
 | 坐标转换（拿分点） | `util/CoordTransform.kt` | `wgs84ToGcj02()` |
-| 轨迹导出 | `util/CsvExporter.kt` | `export()` |
+| 轨迹导出 | `util/CsvExporter.kt` | `buildCsv()`（纯函数）/ `export()` |
 | 连续定位 | `location/LocationTracker.kt` | `start()` / `stop()` / `snapshot()` |
-| 查询 VM | `ui/query/QueryViewModel.kt` | `query()` |
-| 表单 VM | `ui/form/FormViewModel.kt` | `addPhoto()` / `save()` |
-| 轨迹 VM | `ui/track/TrackViewModel.kt` | `start()` / `stop()` / `save()` |
+| 三个 ViewModel | `ui/{query,form,track}/*ViewModel.kt` | 查询四态 / 表单选图 / 轨迹 |
 | 后端 | `backend/.../Application.kt` | `module()` |
 | 网络安全 | `res/xml/network_security_config.xml` | 明文白名单 |
+| 单元测试 | `app/src/test/...` + `backend/src/test/...` | 坐标转换/四态/CSV/UiState/Ktor 路由 |
 
 ## 四、给申倩的 UI 接口契约（她按这个写 Screen）
 
+- `MainActivity.kt` 目前是最小可运行壳；接入导航时把 `setContent` 里替换为 `CampusPatrolNavHost()`。
 - `QueryScreen`：拿 `hiltViewModel<QueryViewModel>()`，收集 `state`，调 `query(room)`；
   列表项点击 `navController.navigate("form/${device.id}")`。
 - `FormScreen`：`FormViewModel(deviceId from SavedStateHandle)`；收集 `device` / `photos` / `saved`；
@@ -56,9 +64,15 @@ gradle run          # 或 gradlew run
 - `HistoryScreen` / `DetailScreen`：`InspectionRepository.allRecords()` / `detail(id)`。
 - `TrackScreen`：`TrackViewModel`；授权成功后调 `start()` / `stop()` / `save()`；
   地图画 `points`（已是 GCJ-02，可直接画高德）；导出调 `CsvExporter.export(context, points)`。
-- 主题：`MaterialTheme` 用 `primary=#2563EB`、`secondary=#0F9B78`（见方案文档），字体 Material 3 默认。
+- 主题：`MaterialTheme` 用 `primary=#2563EB`、`secondary=#0F9B78`。
 
-## 五、待补（需你的真实信息）
+## 五、单元测试证据（答辩可展示）
+
+后端：`cd backend && ./gradlew test` → 4 个用例（按教室过滤 / 空教室 / 按 ID / 404）全过。
+Android：`./gradlew :app:testDebugUnitTest` → 坐标转换 5 例（北京/长沙/上海/境外不变/偏移量）、
+网络四态 4 例、CSV 2 例、UiState 1 例。
+
+## 六、待补（需你的真实信息）
 - `local.properties` 放高德 Key（不要提交）。
 - `network_security_config.xml` 的 `192.168.1.23` 换成真机调试时电脑 IP。
-- 报告里的 commit 短哈希（a1f3/b7c2/c9e4 是占位）。
+- 报告里的 commit 短哈希（以仓库 `git log --oneline` 为准）。

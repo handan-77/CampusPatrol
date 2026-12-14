@@ -1,8 +1,10 @@
 package com.campus.backend
 
 import io.ktor.http.HttpHeaders
+import io.ktor.http.HttpStatusCode
 import io.ktor.serialization.kotlinx.json.json
 import io.ktor.server.application.Application
+import io.ktor.server.application.call
 import io.ktor.server.application.install
 import io.ktor.server.engine.embeddedServer
 import io.ktor.server.netty.Netty
@@ -47,7 +49,7 @@ fun Application.module() {
             val id = call.parameters["id"]
             val device = DEVICES.firstOrNull { it.id == id }
             if (device != null) call.respond(device)
-            else call.respond(io.ktor.http.HttpStatusCode.NotFound)
+            else call.respond(HttpStatusCode.NotFound)
         }
     }
 }
