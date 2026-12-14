@@ -14,9 +14,17 @@
 2. SDK Manager → 勾选 **Android 15 (API 35)** → Apply（本机当前只有预览版 android-37.0，需补装）。
 3. 验证：`./gradlew --version`（JVM 17 / Gradle 8.7）、`./gradlew :app:assembleDebug`。
 
-> 说明：本机当前网络访问 `dl.google.com` 不通，AGP/Compose 等 Google 仓库依赖无法下载，
-> 故 Android 模块的完整编译未在本机执行；已用逐字符状态机校验 18 个 Kotlin 文件括号配对、
-> package 与路径一致、Manifest 引用的类与资源全部存在。Android Studio 在有网络的机器上按上述步骤可直接编译。
+> **依赖源**：`settings.gradle.kts` 已加入阿里云镜像（google / public / gradle-plugin），
+> 实测 HTTP 200 可用，国内机器无需访问 dl.google.com 也能拉到 AGP/Compose/Room/Hilt 依赖。
+>
+> 本机工具环境无法完整编译 Android 模块（缺 Platform 35 + 沙箱限制），已用逐字符状态机校验
+> 18 个 Kotlin 文件括号配对、package 与路径一致、Manifest 引用的类与资源全部存在。
+> 在你自己的 Android Studio 里按上述三步即可编译，不需要换机器。
+>
+> 常见坑：
+> - `JAVA_HOME` 未设、默认 java 是 21 → 必须在 Android Studio → Gradle JDK 显式选 17，或用
+>   `set JAVA_HOME=C:\Program Files\Eclipse Adoptium\jdk-17.0.19.10-hotspot`。
+> - 真机调试时 `10.0.2.2` 无效 → 改成电脑局域网 IP（如 `192.168.x.x`），后端监听 `0.0.0.0`。
 
 ## 二、后端启动（联网查询依赖它）
 
