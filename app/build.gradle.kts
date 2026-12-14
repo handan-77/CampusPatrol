@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
@@ -6,6 +8,12 @@ plugins {
     id("com.google.devtools.ksp")
     id("com.google.dagger.hilt.android")
 }
+
+// 高德 Key 从未提交的 local.properties 读取，避免把 Key 写进仓库
+val localProps = Properties().apply {
+    rootProject.file("local.properties").takeIf { it.exists() }?.inputStream()?.use { load(it) }
+}
+val amapKey: String = localProps.getProperty("AMAP_KEY") ?: ""
 
 android {
     namespace = "com.campus.patrol"
@@ -18,7 +26,7 @@ android {
         versionCode = 1
         versionName = "1.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
-        manifestPlaceholders["AMAP_KEY"] = "请填高德 Android Key"
+        manifestPlaceholders["AMAP_KEY"] = amapKey
     }
 
     compileOptions {
@@ -65,6 +73,9 @@ dependencies {
     implementation("androidx.core:core-ktx:1.13.1")
 
     implementation("io.coil-kt:coil-compose:2.7.0")
+
+    // 高德地图 3D SDK（画巡检轨迹与点位标记）
+    implementation("com.amap.api:3dmap:10.0.600")
 
     testImplementation("junit:junit:4.13.2")
     androidTestImplementation("androidx.test.ext:junit:1.2.1")
