@@ -35,6 +35,14 @@ android {
     }
     kotlinOptions { jvmTarget = "17" }
     buildFeatures { compose = true }
+
+    // 高德地图 SDK 只提供 arm 架构的底层库。调试包只打包 arm 架构后，
+    // 带 arm 转译能力的 x86_64 模拟器也能加载地图引擎；真机本身即 arm 架构，不受影响。
+    buildTypes {
+        debug {
+            ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }
+        }
+    }
 }
 
 dependencies {
