@@ -17,10 +17,13 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -36,8 +39,12 @@ import androidx.compose.ui.unit.dp
 fun PatrolScaffold(
     title: String,
     onBack: (() -> Unit)? = null,
+    snackbarHostState: SnackbarHostState? = null,
     content: @Composable (PaddingValues) -> Unit,
 ) {
+    // 页面没有传入自己的消息条状态时，仍保留骨架默认的底部提示
+    val hostState = snackbarHostState ?: remember { SnackbarHostState() }
+
     Scaffold(
         topBar = {
             TopAppBar(
@@ -59,6 +66,7 @@ fun PatrolScaffold(
                 ),
             )
         },
+        snackbarHost = { SnackbarHost(hostState) },
         content = content,
     )
 }

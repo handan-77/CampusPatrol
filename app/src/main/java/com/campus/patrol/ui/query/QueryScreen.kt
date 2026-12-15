@@ -32,7 +32,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -41,7 +40,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
@@ -51,6 +49,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.campus.patrol.model.Device
 import com.campus.patrol.model.UiState
 import com.campus.patrol.ui.components.PatrolScaffold
+import com.campus.patrol.ui.components.StatusChip
 
 /** 后端测试数据里的示例教室，点击即可快速查询 */
 private val sampleRooms = listOf("教一-101", "教二-201", "教三-301")
@@ -216,12 +215,6 @@ private fun DeviceList(devices: List<Device>, onOpenForm: (String) -> Unit) {
     }
 }
 
-/** 设备状态配色：正常为绿，其余（如维修）为橙色提醒 */
-private val StatusOkColor = Color(0xFF1B5E20)
-private val StatusOkBg = Color(0xFFC8E6C9)
-private val StatusWarnColor = Color(0xFF8D5A00)
-private val StatusWarnBg = Color(0xFFFFE0B2)
-
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun DeviceCard(device: Device, onClick: () -> Unit) {
@@ -262,20 +255,5 @@ private fun DeviceCard(device: Device, onClick: () -> Unit) {
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-    }
-}
-
-@Composable
-private fun StatusChip(text: String, ok: Boolean) {
-    Surface(
-        shape = MaterialTheme.shapes.small,
-        color = if (ok) StatusOkBg else StatusWarnBg,
-    ) {
-        Text(
-            text = text,
-            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
-            style = MaterialTheme.typography.labelMedium,
-            color = if (ok) StatusOkColor else StatusWarnColor,
-        )
     }
 }
