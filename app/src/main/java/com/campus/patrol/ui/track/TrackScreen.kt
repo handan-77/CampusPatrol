@@ -12,12 +12,16 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.CenterFocusStrong
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -29,6 +33,7 @@ import androidx.compose.material3.SmallFloatingActionButton
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -61,6 +66,7 @@ import com.amap.api.maps.model.Polyline
 import com.amap.api.maps.model.PolylineOptions
 import com.campus.patrol.model.TrackPoint
 import com.campus.patrol.ui.components.PatrolScaffold
+import com.campus.patrol.ui.components.formatDateTime
 import com.campus.patrol.util.CsvExporter
 import kotlinx.coroutines.launch
 import java.util.Locale
@@ -90,6 +96,13 @@ fun TrackScreen(
     val points by viewModel.points.collectAsStateWithLifecycle()
     val running by viewModel.running.collectAsStateWithLifecycle()
     val saveEvents by viewModel.saveEvents.collectAsStateWithLifecycle()
+    val savedTracks by viewModel.savedTracks.collectAsStateWithLifecycle()
+    val replay by viewModel.replayPoints.collectAsStateWithLifecycle()
+
+    val replaying = replay.isNotEmpty()
+    val shownPoints = if (replaying) replay else points
+    val shownRunning = running && !replaying
+    var showSavedDialog by remember { mutableStateOf(false) }
 
     fun showMessage(message: String) {
         scope.launch { snackbarHostState.showSnackbar(message) }
@@ -108,7 +121,7 @@ fun TrackScreen(
         if (saveEvents > 0) snackbarHostState.showSnackbar("轨迹已保存，共 ${viewModel.lastSavedPoints} 个定位点")
     }
 
-    val stats = remember(points) { statsOf(points) }
+    val stats = remember(shownPoints) { statsOf(shownPoints) }
     var fitRequest by remember { mutableIntStateOf(0) }
 
     PatrolScaffold(title = "巡检轨迹", onBack = onBack, snackbarHostState = snackbarHostState) { padding ->
@@ -117,12 +130,18 @@ fun TrackScreen(
                 .fillMaxSize()
                 .padding(padding),
         ) {
-            StatusCard(running = running, stats = stats)
+            StatusCard(
+                running = shownRunning,
+                replaying = replaying,
+                stats = stats,
+                savedCount = savedTracks.size,
+                onOpenSaved = { showSavedDialog = true },
+            )
 
             Box(modifier = Modifier.weight(1f)) {
                 TrackMap(
-                    points = points,
-                    running = running,
+                    points = shownPoints,
+                    running = shownRunning,
                     fitRequest = fitRequest,
                     modifier = Modifier.fillMaxSize(),
                 )
@@ -141,8 +160,9 @@ fun TrackScreen(
             }
 
             ActionBar(
-                running = running,
-                hasPoints = points.isNotEmpty(),
+                running = shownRunning,
+                replaying = replaying,
+                hasPoints = shownPoints.isNotEmpty(),
                 onStart = {
                     permissionLauncher.launch(
                         arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION),
@@ -151,22 +171,97 @@ fun TrackScreen(
                 onStop = { viewModel.stop() },
                 onSave = { viewModel.save() },
                 onExport = {
-                    if (CsvExporter.export(context, points) == null) showMessage("还没有定位点，无法导出")
+                    if (CsvExporter.export(context, shownPoints) == null) showMessage("还没有定位点，无法导出")
                 },
+                onExitReplay = { viewModel.clearReplay() },
             )
         }
+    }
+
+    if (showSavedDialog) {
+        AlertDialog(
+            onDismissRequest = { showSavedDialog = false },
+            title = { Text(text = "已保存轨迹") },
+            text = {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(max = 420.dp)
+                        .verticalScroll(rememberScrollState()),
+                ) {
+                    if (savedTracks.isEmpty()) {
+                        Text(
+                            text = "还没有保存过轨迹。结束记录后点「保存轨迹」，就可以在这里回看。",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    } else {
+                        savedTracks.forEach { item ->
+                            Card(
+                                modifier = Modifier.fillMaxWidth(),
+                                colors = CardDefaults.cardColors(
+                                    containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+                                ),
+                            ) {
+                                Column(modifier = Modifier.padding(12.dp)) {
+                                    Text(
+                                        text = formatDateTime(item.startTime),
+                                        style = MaterialTheme.typography.titleSmall,
+                                    )
+                                    Spacer(modifier = Modifier.height(4.dp))
+                                    Text(
+                                        text = "${item.pointCount} 个定位点 · 时长 ${formatDuration(item.durationMs)}",
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    )
+                                    Row {
+                                        TextButton(onClick = {
+                                            viewModel.loadSavedTrack(item.trackId)
+                                            showSavedDialog = false
+                                            showMessage("正在回看这条轨迹")
+                                        }) {
+                                            Text(text = "回看")
+                                        }
+                                        TextButton(onClick = {
+                                            viewModel.deleteSavedTrack(item.trackId)
+                                            showMessage("轨迹已删除")
+                                        }) {
+                                            Text(text = "删除", color = MaterialTheme.colorScheme.error)
+                                        }
+                                    }
+                                }
+                            }
+                            Spacer(modifier = Modifier.height(8.dp))
+                        }
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { showSavedDialog = false }) {
+                    Text(text = "关闭")
+                }
+            },
+        )
     }
 }
 
 /** 顶部状态卡：记录状态 + 定位点数 + 距离 + 时长 */
 @Composable
-private fun StatusCard(running: Boolean, stats: TrackStats) {
+private fun StatusCard(
+    running: Boolean,
+    replaying: Boolean,
+    stats: TrackStats,
+    savedCount: Int,
+    onOpenSaved: () -> Unit,
+) {
     val statusColor = when {
+        replaying -> MaterialTheme.colorScheme.primary
         running -> MaterialTheme.colorScheme.error
         stats.count > 0 -> MaterialTheme.colorScheme.primary
         else -> MaterialTheme.colorScheme.onSurfaceVariant
     }
     val statusText = when {
+        replaying -> "回看中"
         running -> "记录中"
         stats.count > 0 -> "已结束"
         else -> "未开始"
@@ -197,6 +292,13 @@ private fun StatusCard(running: Boolean, stats: TrackStats) {
             Row {
                 StatItem(label = "距离", value = formatDistance(stats.distanceMeters), modifier = Modifier.weight(1f))
                 StatItem(label = "时长", value = formatDuration(stats.durationMillis), modifier = Modifier.weight(1f))
+            }
+            Spacer(modifier = Modifier.height(12.dp))
+            OutlinedButton(
+                onClick = onOpenSaved,
+                modifier = Modifier.fillMaxWidth().height(44.dp),
+            ) {
+                Text(text = "已保存轨迹（$savedCount）")
             }
         }
     }
@@ -246,7 +348,6 @@ private fun TrackMap(
     val lifecycleOwner = LocalLifecycleOwner.current
     val routeColor = MaterialTheme.colorScheme.primary
     val overlay = remember { TrackOverlay() }
-    var cameraReady by remember { mutableStateOf(false) }
     var handledFitRequest by remember { mutableIntStateOf(0) }
 
     // 高德 SDK 要求在创建地图前完成隐私合规授权，否则地图不会加载
@@ -285,10 +386,8 @@ private fun TrackMap(
         overlay.clear()
 
         if (points.isEmpty()) {
-            if (!cameraReady) {
-                map.moveCamera(CameraUpdateFactory.newLatLngZoom(DEFAULT_CENTER, DEFAULT_ZOOM))
-                cameraReady = true
-            }
+            // 没有轨迹时始终回到学校默认视野（回看或清空后也适用）
+            map.moveCamera(CameraUpdateFactory.newLatLngZoom(DEFAULT_CENTER, DEFAULT_ZOOM))
             return@LaunchedEffect
         }
 
@@ -332,15 +431,42 @@ private fun TrackMap(
 @Composable
 private fun ActionBar(
     running: Boolean,
+    replaying: Boolean,
     hasPoints: Boolean,
     onStart: () -> Unit,
     onStop: () -> Unit,
     onSave: () -> Unit,
     onExport: () -> Unit,
+    onExitReplay: () -> Unit,
 ) {
     Surface(color = MaterialTheme.colorScheme.surfaceContainer) {
         Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
             when {
+                replaying -> {
+                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        OutlinedButton(
+                            onClick = onExitReplay,
+                            modifier = Modifier.weight(1f).height(52.dp),
+                            shape = MaterialTheme.shapes.large,
+                        ) {
+                            Text(text = "结束回看")
+                        }
+                        OutlinedButton(
+                            onClick = onExport,
+                            modifier = Modifier.weight(1f).height(52.dp),
+                            shape = MaterialTheme.shapes.large,
+                        ) {
+                            Text(text = "导出 CSV")
+                        }
+                    }
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Text(
+                        text = "正在回看已保存轨迹，开始/保存按钮已暂时停用。",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+
                 running -> Button(
                     onClick = onStop,
                     modifier = Modifier
