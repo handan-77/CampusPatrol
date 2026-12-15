@@ -11,8 +11,10 @@ import com.campus.patrol.model.InspectionRecord
 import com.campus.patrol.model.Photo
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -25,11 +27,23 @@ class FormViewModel @Inject constructor(
 ) : ViewModel() {
     private val deviceId = savedStateHandle.get<String>("deviceId") ?: ""
     val device = MutableStateFlow<Device?>(null)
+    /** 设备信息是否仍在加载：用于区分“加载中”和“加载失败” */
+    val deviceLoading = MutableStateFlow(true)
     val photos = MutableStateFlow<List<Photo>>(emptyList())
     val saved = MutableStateFlow(false)
 
+    /** 当前巡检人姓名（本机设置），保存时写入记录 */
+    val inspector: StateFlow<String> = userPrefs.inspector.stateIn(
+        viewModelScope,
+        SharingStarted.WhileSubscribed(5_000),
+        "",
+    )
+
     init {
-        viewModelScope.launch { device.value = runCatching { deviceRepo.getDevice(deviceId) }.getOrNull() }
+        viewModelScope.launch {
+            device.value = runCatching { deviceRepo.getDevice(deviceId) }.getOrNull()
+            deviceLoading.value = false
+        }
     }
 
     /** 两种来源合计最多 3 张 */
@@ -37,6 +51,11 @@ class FormViewModel @Inject constructor(
         if (photos.value.size >= 3) return false
         photos.value = photos.value + Photo(recordId = 0, path = path)
         return true
+    }
+
+    /** 移除一张尚未保存的照片 */
+    fun removePhoto(photo: Photo) {
+        photos.value = photos.value.filterNot { it.path == photo.path }
     }
 
     fun save(note: String) = viewModelScope.launch {

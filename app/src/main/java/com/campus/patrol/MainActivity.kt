@@ -3,27 +3,30 @@ package com.campus.patrol
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
-import androidx.compose.ui.Modifier
+import androidx.activity.enableEdgeToEdge
+import androidx.compose.runtime.getValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.campus.patrol.data.local.UserPrefs
+import com.campus.patrol.ui.navigation.CampusPatrolNavHost
+import com.campus.patrol.ui.theme.CampusPatrolTheme
 import dagger.hilt.android.AndroidEntryPoint
+import javax.inject.Inject
 
 /**
  * 应用唯一入口。Manifest 已声明此类。
- * 说明：本文件只提供最小可运行壳，保证工程能编译安装；
- *       申倩接入导航时，把 setContent 里的内容替换为 CampusPatrolNavHost() 即可。
+ * 界面全部交给 Compose：主题（读取本机偏好）+ 八页导航，页面文件在 ui/ 目录下。
  */
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
+    @Inject lateinit var userPrefs: UserPrefs
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
         setContent {
-            MaterialTheme {
-                Surface(modifier = Modifier.fillMaxSize()) {
-                    Text(text = "校园设备巡检 · 工程骨架已就绪")
-                }
+            val themeMode by userPrefs.themeMode.collectAsStateWithLifecycle(initialValue = "system")
+            CampusPatrolTheme(themeMode = themeMode) {
+                CampusPatrolNavHost()
             }
         }
     }

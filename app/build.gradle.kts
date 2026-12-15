@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
@@ -5,6 +7,12 @@ plugins {
     id("org.jetbrains.kotlin.plugin.serialization")
     id("com.google.devtools.ksp")
     id("com.google.dagger.hilt.android")
+}
+
+// 高德地图 Key 放在本机 local.properties（已被 .gitignore 排除），每台电脑各自填写，不进仓库
+val localProperties = Properties().apply {
+    rootProject.file("local.properties").takeIf { it.exists() }
+        ?.inputStream()?.use { load(it) }
 }
 
 android {
@@ -18,7 +26,7 @@ android {
         versionCode = 1
         versionName = "1.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
-        manifestPlaceholders["AMAP_KEY"] = "请填高德 Android Key"
+        manifestPlaceholders["AMAP_KEY"] = localProperties.getProperty("AMAP_KEY") ?: ""
     }
 
     compileOptions {
@@ -26,7 +34,15 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
     kotlinOptions { jvmTarget = "17" }
-    buildFeatures { compose = true }
+    buildFeatures { compose = true; buildConfig = true }
+
+    // 高德地图 SDK 只提供 arm 架构的底层库。调试包只打包 arm 架构后，
+    // 带 arm 转译能力的 x86_64 模拟器也能加载地图引擎；真机本身即 arm 架构，不受影响。
+    buildTypes {
+        debug {
+            ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }
+        }
+    }
 }
 
 dependencies {
@@ -61,8 +77,10 @@ dependencies {
     implementation("com.squareup.okhttp3:okhttp:4.12.0")
     implementation("com.squareup.okhttp3:logging-interceptor:4.12.0")
 
-    implementation("com.google.android.gms:play-services-location:21.3.0")
     implementation("androidx.core:core-ktx:1.13.1")
+
+    // 高德 SDK：轨迹页绘制路线与点位标记；该包已内含定位功能，无需额外依赖 location
+    implementation("com.amap.api:3dmap:10.0.600")
 
     implementation("io.coil-kt:coil-compose:2.7.0")
 
