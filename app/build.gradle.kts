@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
@@ -5,6 +7,12 @@ plugins {
     id("org.jetbrains.kotlin.plugin.serialization")
     id("com.google.devtools.ksp")
     id("com.google.dagger.hilt.android")
+}
+
+// 高德地图 Key 放在本机 local.properties（已被 .gitignore 排除），每台电脑各自填写，不进仓库
+val localProperties = Properties().apply {
+    rootProject.file("local.properties").takeIf { it.exists() }
+        ?.inputStream()?.use { load(it) }
 }
 
 android {
@@ -18,7 +26,7 @@ android {
         versionCode = 1
         versionName = "1.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
-        manifestPlaceholders["AMAP_KEY"] = "请填高德 Android Key"
+        manifestPlaceholders["AMAP_KEY"] = localProperties.getProperty("AMAP_KEY") ?: ""
     }
 
     compileOptions {
@@ -63,6 +71,9 @@ dependencies {
 
     implementation("com.google.android.gms:play-services-location:21.3.0")
     implementation("androidx.core:core-ktx:1.13.1")
+
+    // 高德地图 SDK：巡检轨迹页绘制路线与点位标记
+    implementation("com.amap.api:3dmap:10.0.600")
 
     implementation("io.coil-kt:coil-compose:2.7.0")
 
