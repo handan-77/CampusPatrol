@@ -15,11 +15,19 @@ private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(na
 class UserPrefs(private val context: Context) {
     companion object {
         private val KEY_INSPECTOR = stringPreferencesKey("inspector")
+        private val KEY_THEME = stringPreferencesKey("theme_mode")
     }
 
     val inspector: Flow<String> = context.dataStore.data.map { it[KEY_INSPECTOR] ?: "" }
 
     suspend fun save(name: String) {
         context.dataStore.edit { it[KEY_INSPECTOR] = name }
+    }
+
+    /** 主题模式：system / light / dark，默认跟随系统 */
+    val themeMode: Flow<String> = context.dataStore.data.map { it[KEY_THEME] ?: "system" }
+
+    suspend fun saveTheme(mode: String) {
+        context.dataStore.edit { it[KEY_THEME] = mode }
     }
 }

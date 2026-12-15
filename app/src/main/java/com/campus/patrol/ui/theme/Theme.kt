@@ -69,13 +69,19 @@ private val DarkColors = darkColorScheme(
 )
 
 /**
- * 应用主题：跟随系统自动切换浅色 / 深色，所有页面统一使用 Material 3 配色。
+ * 应用主题：支持跟随系统 / 浅色 / 深色三种模式，所有页面统一使用 Material 3 配色。
+ * themeMode 取值：system（默认跟随系统）、light、dark。
  */
 @Composable
 fun CampusPatrolTheme(
-    darkTheme: Boolean = isSystemInDarkTheme(),
+    themeMode: String = "system",
     content: @Composable () -> Unit,
 ) {
+    val darkTheme = when (themeMode) {
+        "light" -> false
+        "dark" -> true
+        else -> isSystemInDarkTheme()
+    }
     MaterialTheme(
         colorScheme = if (darkTheme) DarkColors else LightColors,
         content = content,
