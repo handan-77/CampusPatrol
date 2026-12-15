@@ -34,7 +34,7 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
     kotlinOptions { jvmTarget = "17" }
-    buildFeatures { compose = true }
+    buildFeatures { compose = true; buildConfig = true }
 
     // 高德地图 SDK 只提供 arm 架构的底层库。调试包只打包 arm 架构后，
     // 带 arm 转译能力的 x86_64 模拟器也能加载地图引擎；真机本身即 arm 架构，不受影响。
@@ -77,10 +77,9 @@ dependencies {
     implementation("com.squareup.okhttp3:okhttp:4.12.0")
     implementation("com.squareup.okhttp3:logging-interceptor:4.12.0")
 
-    implementation("com.google.android.gms:play-services-location:21.3.0")
     implementation("androidx.core:core-ktx:1.13.1")
 
-    // 高德地图 SDK：巡检轨迹页绘制路线与点位标记
+    // 高德 SDK：轨迹页绘制路线与点位标记；该包已内含定位功能，无需额外依赖 location
     implementation("com.amap.api:3dmap:10.0.600")
 
     implementation("io.coil-kt:coil-compose:2.7.0")
