@@ -11,7 +11,7 @@ import javax.inject.Singleton
 class DeviceRepository @Inject constructor(private val api: DeviceApi) {
     private val cache = mutableMapOf<String, Device>()
 
-    suspend fun query(room: String): UiState<List<Device>> = try {
+    suspend fun query(room: String): UiState<Device> = try {
         val list = api.query(room)
         list.forEach { cache[it.id] = it }
         if (list.isEmpty()) UiState.Empty else UiState.Success(list)
