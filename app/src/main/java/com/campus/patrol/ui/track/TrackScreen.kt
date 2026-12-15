@@ -69,9 +69,9 @@ import kotlin.math.cos
 import kotlin.math.sin
 import kotlin.math.sqrt
 
-/** 还没有定位点时的默认视野；定位成功后相机会跟随轨迹 */
-private val DEFAULT_CENTER = LatLng(36.6256, 114.5391)
-private const val DEFAULT_ZOOM = 14f
+/** 还没有定位点时的默认视野：湖南师范大学桃花坪校区；定位成功后相机会跟随轨迹 */
+private val DEFAULT_CENTER = LatLng(28.167165, 112.924651)
+private const val DEFAULT_ZOOM = 15.5f
 private const val FOLLOW_ZOOM = 17f
 private const val METERS_PER_KM = 1000.0
 
