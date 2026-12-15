@@ -2,27 +2,33 @@ package com.campus.patrol.location
 
 import android.annotation.SuppressLint
 import android.content.Context
-import com.google.android.gms.location.FusedLocationProviderClient
-import com.google.android.gms.location.LocationCallback
-import com.google.android.gms.location.LocationRequest
-import com.google.android.gms.location.LocationResult
-import com.google.android.gms.location.LocationServices
-import com.google.android.gms.location.Priority
+import com.amap.api.location.AMapLocation
+import com.amap.api.location.AMapLocationClient
+import com.amap.api.location.AMapLocationClientOption
 import com.campus.patrol.model.TrackPoint
-import com.campus.patrol.util.CoordTransform
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import javax.inject.Inject
 import javax.inject.Singleton
 
-/** 连续定位封装：开始/结束/保存，回调里直接做 WGS-84→GCJ-02 转换 */
+/**
+ * 连续定位封装（高德定位，国内真机无需谷歌服务）。
+ * 高德返回的坐标已是 GCJ-02，与地图底图一致，无需再做坐标转换。
+ */
 @Singleton
 class LocationTracker @Inject constructor(
     @ApplicationContext private val context: Context,
 ) {
-    private val client: FusedLocationProviderClient = LocationServices.getFusedLocationProviderClient(context)
-    private var callback: LocationCallback? = null
+    private val client by lazy {
+        // 高德 SDK 要求创建定位客户端前完成隐私合规声明
+        AMapLocationClient.updatePrivacyShow(context, true, true)
+        AMapLocationClient.updatePrivacyAgree(context, true)
+        AMapLocationClient(context.applicationContext).apply {
+            setLocationListener { location -> onLocation(location) }
+        }
+    }
+
     private var trackId = System.currentTimeMillis()
     private val _points = MutableStateFlow<List<TrackPoint>>(emptyList())
     val points: StateFlow<List<TrackPoint>> = _points
@@ -34,25 +40,33 @@ class LocationTracker @Inject constructor(
         if (_running.value) return
         trackId = System.currentTimeMillis()
         _points.value = emptyList()
-        val request = LocationRequest.Builder(Priority.PRIORITY_HIGH_ACCURACY, 2000L)
-            .setMinUpdateIntervalMillis(1000L).build()
-        callback = object : LocationCallback() {
-            override fun onLocationResult(result: LocationResult) {
-                result.lastLocation?.let { loc ->
-                    val (lat, lng) = CoordTransform.wgs84ToGcj02(loc.latitude, loc.longitude)
-                    _points.value = _points.value + TrackPoint(
-                        trackId = trackId, lat = lat, lng = lng, timestamp = loc.time,
-                    )
-                }
-            }
+
+        val option = AMapLocationClientOption().apply {
+            // 纯 GPS：不依赖高德网络定位配额，校园室外演示稳定；真机无需谷歌服务
+            locationMode = AMapLocationClientOption.AMapLocationMode.Device_Sensors
+            interval = 2000L
+            isOnceLocation = false
+            isNeedAddress = false
+            // 模拟器演示需要接受模拟定位；正式包禁止伪造位置
+            isMockEnable = com.campus.patrol.BuildConfig.DEBUG
         }
-        client.requestLocationUpdates(request, callback!!, android.os.Looper.getMainLooper())
+        client.setLocationOption(option)
+        client.startLocation()
         _running.value = true
     }
 
+    private fun onLocation(location: AMapLocation?) {
+        if (location == null || location.errorCode != 0 || !_running.value) return
+        _points.value = _points.value + TrackPoint(
+            trackId = trackId,
+            lat = location.latitude,
+            lng = location.longitude,
+            timestamp = location.time,
+        )
+    }
+
     fun stop() {
-        callback?.let { client.removeLocationUpdates(it) }
-        callback = null
+        client.stopLocation()
         _running.value = false
     }
 
