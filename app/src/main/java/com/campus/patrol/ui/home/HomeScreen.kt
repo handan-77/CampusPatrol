@@ -71,7 +71,8 @@ private data class HomeEntry(
 
 private val entries = listOf(
     HomeEntry("设备查询", "按教室查设备", Icons.Outlined.Search, Routes.QUERY),
-    HomeEntry("巡检表单", "填写并拍照", Icons.Outlined.PhotoCamera, Routes.form("D-001")),
+    // 表单必须针对某一台设备填写，所以入口先进入设备查询页，选中设备后再进入表单。
+    HomeEntry("巡检表单", "选设备后填写并拍照", Icons.Outlined.PhotoCamera, Routes.QUERY),
     HomeEntry("巡检历史", "全部巡检记录", Icons.Outlined.History, Routes.HISTORY),
     HomeEntry("记录详情", "单条记录与照片", Icons.Outlined.Description, Routes.detail(0)),
     HomeEntry("巡检轨迹", "路线与点位地图", Icons.Outlined.Route, Routes.TRACK),
