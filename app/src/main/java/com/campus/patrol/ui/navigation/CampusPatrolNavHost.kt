@@ -38,6 +38,13 @@ fun CampusPatrolNavHost(modifier: Modifier = Modifier) {
                 onOpenForm = { navController.navigate(Routes.form(it)) },
             )
         }
+        composable(Routes.QUERY_PICK) {
+            QueryScreen(
+                onBack = { navController.navigateUp() },
+                onOpenForm = { navController.navigate(Routes.form(it)) },
+                pickForForm = true,
+            )
+        }
         composable(
             route = Routes.FORM,
             arguments = listOf(navArgument("deviceId") { type = NavType.StringType }),
@@ -57,7 +64,10 @@ fun CampusPatrolNavHost(modifier: Modifier = Modifier) {
             route = Routes.DETAIL,
             arguments = listOf(navArgument("id") { type = NavType.LongType }),
         ) {
-            DetailScreen(onBack = { navController.navigateUp() })
+            DetailScreen(
+                onBack = { navController.navigateUp() },
+                onOpenDetail = { navController.navigate(Routes.detail(it)) },
+            )
         }
         composable(Routes.TRACK) {
             TrackScreen(onBack = { navController.navigateUp() })
