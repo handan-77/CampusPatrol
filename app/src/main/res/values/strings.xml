@@ -1,4 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">校园设备巡检</string>
+    <string name="school_name">湖南师范大学</string>
+    <string name="school_name_en">HUNAN NORMAL UNIVERSITY</string>
+    <string name="school_motto">仁爱精勤</string>
 </resources>

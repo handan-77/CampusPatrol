@@ -1,10 +1,15 @@
 package com.campus.patrol.ui.theme
 
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Shapes
+import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
 
 private val LightColors = lightColorScheme(
     primary = Primary,
@@ -84,6 +89,25 @@ fun CampusPatrolTheme(
     }
     MaterialTheme(
         colorScheme = if (darkTheme) DarkColors else LightColors,
+        shapes = CampusShapes,
+        typography = CampusTypography,
         content = content,
     )
 }
+
+/** 圆角体系：小标签 10dp，输入框 / 按钮 16dp，卡片 24dp，整体比默认值更柔和。 */
+private val CampusShapes = Shapes(
+    extraSmall = RoundedCornerShape(10.dp),
+    small = RoundedCornerShape(10.dp),
+    medium = RoundedCornerShape(16.dp),
+    large = RoundedCornerShape(24.dp),
+    extraLarge = RoundedCornerShape(32.dp),
+)
+
+/** 字体层级：标题加粗，突出“师大红”顶栏与首页大标题的层次。 */
+private val CampusTypography = Typography(
+    titleLarge = Typography().titleLarge.copy(fontWeight = FontWeight.Bold),
+    titleMedium = Typography().titleMedium.copy(fontWeight = FontWeight.SemiBold),
+    headlineSmall = Typography().headlineSmall.copy(fontWeight = FontWeight.Bold),
+    headlineMedium = Typography().headlineMedium.copy(fontWeight = FontWeight.Bold),
+)
