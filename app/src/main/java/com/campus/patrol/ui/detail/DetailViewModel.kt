@@ -13,6 +13,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import java.io.File
@@ -26,8 +27,8 @@ class DetailViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
 ) : ViewModel() {
     val recordId: Long = savedStateHandle.get<Long>("id") ?: -1L
-    /** recordId <= 0 表示从首页「记录详情」入口进入：先展示记录列表让用户点选 */
-    val pickMode: Boolean get() = recordId <= 0L
+    /** recordId <= 0 表示从首页「记录详情」入口进入：直接打开最近一条记录 */
+    val latestMode: Boolean get() = recordId <= 0L
 
     val records: StateFlow<List<InspectionRecord>> = repository.allRecords()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
@@ -41,14 +42,21 @@ class DetailViewModel @Inject constructor(
     private val _deleted = MutableStateFlow(false)
     val deleted: StateFlow<Boolean> = _deleted.asStateFlow()
 
+    private val _empty = MutableStateFlow(false)
+    val empty: StateFlow<Boolean> = _empty.asStateFlow()
+
     init {
-        if (!pickMode) {
-            viewModelScope.launch {
-                _detail.value = repository.detail(recordId)
-                _loading.value = false
+        viewModelScope.launch {
+            val targetId = if (latestMode) {
+                repository.allRecords().first().firstOrNull()?.id
+            } else {
+                recordId
             }
-        } else {
-            // 选记录模式：列表由 Flow 驱动，无需等待单次查询，直接进入无需 loading
+            if (targetId != null) {
+                _detail.value = repository.detail(targetId)
+            } else {
+                _empty.value = true
+            }
             _loading.value = false
         }
     }
@@ -59,7 +67,7 @@ class DetailViewModel @Inject constructor(
                 if (photo.path.startsWith(context.filesDir.absolutePath)) File(photo.path).delete()
             }
         }
-        repository.delete(recordId)
+        repository.delete(_detail.value?.record?.id ?: recordId)
         _deleted.value = true
     }
 }

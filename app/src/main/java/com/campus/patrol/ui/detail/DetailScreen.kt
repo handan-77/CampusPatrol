@@ -61,7 +61,7 @@ fun DetailScreen(
     val detail by viewModel.detail.collectAsStateWithLifecycle()
     val loading by viewModel.loading.collectAsStateWithLifecycle()
     val deleted by viewModel.deleted.collectAsStateWithLifecycle()
-    val records by viewModel.records.collectAsStateWithLifecycle()
+    val empty by viewModel.empty.collectAsStateWithLifecycle()
 
     var previewPath by remember { mutableStateOf<String?>(null) }
     var showDeleteDialog by remember { mutableStateOf(false) }
@@ -72,7 +72,7 @@ fun DetailScreen(
 
     PatrolScaffold(
         title = "记录详情",
-        subtitle = if (viewModel.pickMode) "点选一条记录查看" else null,
+        subtitle = if (viewModel.latestMode) "最近一条巡检记录" else null,
         onBack = onBack,
     ) { padding ->
         when {
@@ -82,12 +82,6 @@ fun DetailScreen(
             ) {
                 CircularProgressIndicator()
             }
-
-            viewModel.pickMode -> PickRecordBody(
-                records = records,
-                padding = padding,
-                onOpenDetail = onOpenDetail,
-            )
 
             detail != null -> {
                 val data = detail!!
@@ -186,7 +180,13 @@ fun DetailScreen(
             else -> Column(
                 modifier = Modifier.padding(padding).fillMaxSize().padding(16.dp),
             ) {
-                InfoBanner(text = "记录不存在，可能已经被删除。")
+                InfoBanner(
+                    text = if (empty) {
+                        "还没有巡检记录。先到「设备查询」选择设备并保存记录，再来这里查看。"
+                    } else {
+                        "记录不存在，可能已经被删除。"
+                    },
+                )
             }
         }
     }
@@ -220,79 +220,6 @@ fun DetailScreen(
                 }
             },
         )
-    }
-}
-
-/** 首页「记录详情」入口：没有具体 ID 时，先列出全部记录供点选 */
-@Composable
-private fun PickRecordBody(
-    records: List<InspectionRecord>,
-    padding: PaddingValues,
-    onOpenDetail: (Long) -> Unit,
-) {
-    Column(
-        modifier = Modifier
-            .padding(padding)
-            .fillMaxSize()
-            .padding(16.dp),
-    ) {
-        if (records.isEmpty()) {
-            InfoBanner(text = "还没有巡检记录。先到「设备查询」选择设备并保存记录，再来这里查看。")
-            return@Column
-        }
-        Text(
-            text = "共 ${records.size} 条记录，点击查看详情",
-            style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.SemiBold,
-        )
-        Spacer(modifier = Modifier.height(12.dp))
-        LazyColumn(
-            modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(bottom = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            items(items = records, key = { it.id }) { record ->
-                Card(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clickable { onOpenDetail(record.id) },
-                    colors = CardDefaults.cardColors(
-                        containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
-                    ),
-                ) {
-                    Column(modifier = Modifier.padding(16.dp)) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                        ) {
-                            Text(
-                                text = record.deviceName,
-                                style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.SemiBold,
-                            )
-                            Text(
-                                text = formatDateTime(record.createdAt),
-                                style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        }
-                        Spacer(modifier = Modifier.height(8.dp))
-                        Text(
-                            text = "${record.room} · ${record.address}",
-                            style = MaterialTheme.typography.bodyMedium,
-                        )
-                        if (record.note.isNotBlank()) {
-                            Spacer(modifier = Modifier.height(4.dp))
-                            Text(
-                                text = record.note,
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        }
-                    }
-                }
-            }
-        }
     }
 }
 
