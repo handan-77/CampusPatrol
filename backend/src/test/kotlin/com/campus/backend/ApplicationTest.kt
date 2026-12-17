@@ -6,6 +6,7 @@ import io.ktor.http.HttpStatusCode
 import io.ktor.server.testing.testApplication
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonArray
+import kotlin.system.measureTimeMillis
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -40,5 +41,25 @@ class ApplicationTest {
         application { module() }
         val response = client.get("/devices/NOT_EXIST")
         assertEquals(HttpStatusCode.NotFound, response.status)
+    }
+
+    @Test
+    fun `health endpoint returns OK`() = testApplication {
+        application { module() }
+        val response = client.get("/health")
+        assertEquals(HttpStatusCode.OK, response.status)
+        assertEquals("OK", response.bodyAsText())
+    }
+
+    @Test
+    fun `slow room delays about six seconds then returns real devices`() = testApplication {
+        application { module() }
+        var containsDevices = false
+        val elapsed = measureTimeMillis {
+            val body = client.get("/devices?room=slow").bodyAsText()
+            containsDevices = body.contains("D101")
+        }
+        assertTrue(containsDevices, "slow 延迟结束后应返回真实设备数据")
+        assertTrue(elapsed >= 5000, "slow 分支应延迟约 6 秒，实测 ${elapsed}ms")
     }
 }
