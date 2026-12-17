@@ -33,7 +33,7 @@
         ))}
       </Box>
       <Box style={{ marginTop: 16, height: 58, background: '#FBECE9', borderRadius: 10, justifyContent: 'center', padding: '0 18px', borderLeft: '5px solid #C8181C' }}>
-        <Text style={{ fontSize: 16, color: '#8A221B', lineHeight: 1.5 }}>实现：设备 ID 经导航参数传入；点保存即由 Repository 写入 Room；相机与相册通过 ActivityResultContracts 调起。</Text>
+        <Text style={{ fontSize: 16, color: '#8A221B', lineHeight: 1.5 }}>实现：设备 ID 经导航参数传入；保存前校验巡检人与备注、写入期间禁用按钮防重；相机与相册走 ActivityResultContracts。</Text>
       </Box>
     </Box>
   </Box>

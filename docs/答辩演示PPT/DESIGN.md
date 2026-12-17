@@ -75,8 +75,8 @@
 - description：七个入口 + 引导卡；实现说明 LazyVerticalGrid
 
 ### P8 流程一 设备查询四态
-- layout 左图右文，L1 query_result.png
-- description：四态；实现说明 Retrofit → GET /devices → UiState
+- layout 左侧 2×2 四态实机截图（query_loading / query_result / query_empty / query_error），右侧四态说明
+- description：四态均有运行证据；实现说明 Retrofit → GET /devices → UiState，失败态映射中文提示并保留重试
 
 ### P9 流程二 巡检表单与拍照
 - layout 左图右文，L1 form.png

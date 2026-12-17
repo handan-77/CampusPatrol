@@ -8,8 +8,27 @@
   </Box>
 
   <Box style={{ position: 'absolute', top: 110, left: 48, right: 48, height: 548, flexDirection: 'row', gap: 28 }}>
-    <Box style={{ width: 246, height: 520, border: '1px solid #E3D3CE', borderRadius: 14, padding: 8, background: '#FCF7F5', justifyContent: 'center', alignItems: 'center' }}>
-      <Image src="assets/query_result.png" style={{ width: 228, height: 506, objectFit: 'contain', borderRadius: 8 }} />
+    <Box style={{ width: 246, height: 520, border: '1px solid #E3D3CE', borderRadius: 14, padding: 8, background: '#FCF7F5', flexDirection: 'column', gap: 6 }}>
+      <Box style={{ flexDirection: 'row', gap: 6 }}>
+        <Box style={{ width: 112, alignItems: 'center', gap: 2 }}>
+          <Image src="assets/query_loading.png" style={{ width: 110, height: 226, objectFit: 'contain', borderRadius: 6 }} />
+          <Text style={{ fontSize: 12, color: '#8A221B' }}>加载</Text>
+        </Box>
+        <Box style={{ width: 112, alignItems: 'center', gap: 2 }}>
+          <Image src="assets/query_result.png" style={{ width: 110, height: 226, objectFit: 'contain', borderRadius: 6 }} />
+          <Text style={{ fontSize: 12, color: '#8A221B' }}>成功</Text>
+        </Box>
+      </Box>
+      <Box style={{ flexDirection: 'row', gap: 6 }}>
+        <Box style={{ width: 112, alignItems: 'center', gap: 2 }}>
+          <Image src="assets/query_empty.png" style={{ width: 110, height: 226, objectFit: 'contain', borderRadius: 6 }} />
+          <Text style={{ fontSize: 12, color: '#8A221B' }}>空结果</Text>
+        </Box>
+        <Box style={{ width: 112, alignItems: 'center', gap: 2 }}>
+          <Image src="assets/query_error.png" style={{ width: 110, height: 226, objectFit: 'contain', borderRadius: 6 }} />
+          <Text style={{ fontSize: 12, color: '#8A221B' }}>失败</Text>
+        </Box>
+      </Box>
     </Box>
 
     <Box style={{ flex: 1, flexDirection: 'column' }}>
@@ -33,7 +52,7 @@
         ))}
       </Box>
       <Box style={{ marginTop: 16, height: 58, background: '#FBECE9', borderRadius: 10, justifyContent: 'center', padding: '0 18px', borderLeft: '5px solid #C8181C' }}>
-        <Text style={{ fontSize: 16, color: '#8A221B', lineHeight: 1.5 }}>实现：Retrofit 请求后端 GET /devices，结果包装成 UiState（加载 / 成功 / 空 / 失败），界面用 when 分别渲染。</Text>
+        <Text style={{ fontSize: 16, color: '#8A221B', lineHeight: 1.5 }}>实现：Retrofit → GET /devices → UiState 四态，界面用 when 分别渲染；失败态映射中文提示并保留重试。</Text>
       </Box>
     </Box>
   </Box>
