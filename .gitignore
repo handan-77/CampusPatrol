@@ -15,3 +15,5 @@ local.properties
 .cache/
 *.miora
 build.pptx
+# Office 打开文件时产生的临时锁文件
+~$*
