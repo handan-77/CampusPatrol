@@ -1,0 +1,86 @@
+<Slide style={{ width: '1280px', height: '720px', background: '#FFFFFF', padding: '0px', fontFamily: 'Arial', eaFontFamily: 'Microsoft YaHei' }}>
+  <Box style={{ position: 'absolute', top: 0, left: 0, width: 1280, height: 88, background: '#C8181C', flexDirection: 'row', alignItems: 'center', padding: '0 48px', justifyContent: 'space-between' }}>
+    <Box style={{ flexDirection: 'row', alignItems: 'center', gap: 16 }}>
+      <Box style={{ width: 6, height: 40, background: '#8A221B' }} />
+      <Text style={{ fontSize: 34, fontWeight: 'bold', color: '#FFFFFF' }}>核心机制一 · 状态驱动界面</Text>
+    </Box>
+    <Text style={{ fontSize: 15, color: '#F3CFCB' }}>04 / 核心机制</Text>
+  </Box>
+
+  <Box style={{ position: 'absolute', top: 106, left: 48, right: 48, height: 552, flexDirection: 'column', gap: 16 }}>
+    <Text style={{ fontSize: 19, color: '#5A4A47', lineHeight: 1.5 }}>界面不直接操作数据库，而是围绕「状态」运转：操作产生事件，事件改变状态，状态决定界面。</Text>
+
+    <Box style={{ height: 104, flexDirection: 'row', alignItems: 'center' }}>
+      {[
+        ['1', '用户操作', '点击查询、保存、开始记录'],
+        ['2', 'ViewModel', '接收事件，调用仓库层'],
+        ['3', '仓库与数据', '读写 Room 或请求后端'],
+        ['4', '状态更新', 'StateFlow 换成新值'],
+        ['5', '界面刷新', 'Compose 按新状态重新渲染'],
+      ].map((it, i) => (
+        <Box key={it[1]} style={{ flexDirection: 'row', alignItems: 'center' }}>
+          <Box style={{ width: 208, height: 104, background: i === 4 ? '#C8181C' : '#FCF7F5', border: i === 4 ? 'none' : '1px solid #E3D3CE', borderRadius: 12, padding: '14px 16px', justifyContent: 'center', gap: 4 }}>
+            <Box style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+              <Box style={{ width: 22, height: 22, borderRadius: 22, background: i === 4 ? '#F6C9CE' : '#CF5A50', justifyContent: 'center', alignItems: 'center' }}>
+                <Text style={{ fontSize: 13, color: i === 4 ? '#8A221B' : '#FFFFFF', fontWeight: 'bold' }}>{it[0]}</Text>
+              </Box>
+              <Text style={{ fontSize: 20, fontWeight: 'bold', color: i === 4 ? '#FFFFFF' : '#8A221B' }}>{it[1]}</Text>
+            </Box>
+            <Text style={{ fontSize: 14, color: i === 4 ? '#F7DAD6' : '#9A8C88' }}>{it[2]}</Text>
+          </Box>
+          {i < 4 ? <Text style={{ width: 36, textAlign: 'center', fontSize: 24, color: '#CF5A50', fontWeight: 'bold' }}>→</Text> : null}
+        </Box>
+      ))}
+    </Box>
+
+    <Box style={{ flex: 1, flexDirection: 'row', gap: 16 }}>
+      <Box style={{ flex: 1, border: '1px solid #E3D3CE', borderRadius: 12, padding: 20, background: '#FFFFFF' }}>
+        <Text style={{ fontSize: 21, fontWeight: 'bold', color: '#8A221B', marginBottom: 10 }}>状态怎么定义：UiState 四种取值</Text>
+        <Box style={{ background: '#2B1D1B', borderRadius: 10, padding: '12px 16px' }}>
+          {[
+            'sealed interface UiState<out T> {',
+            '    data object Loading : UiState<Nothing>',
+            '    data class Success<T>(val data: List<T>)',
+            '    data object Empty   : UiState<Nothing>',
+            '    data class Error(val message: String)',
+            '                     : UiState<Nothing>',
+            '}',
+          ].map((line, i) => (
+            <Text key={i} style={{ fontSize: 15, lineHeight: 1.6, color: line.includes('data') ? '#F9D5D8' : '#FBECE9', fontFamily: 'Arial' }}>{line}</Text>
+          ))}
+        </Box>
+        <Text style={{ fontSize: 16, color: '#5A4A47', lineHeight: 1.55, marginTop: 12 }}>界面用 when (state) 对四个分支分别渲染，编译器会检查分支是否写全，不会漏掉某一种状态。</Text>
+      </Box>
+
+      <Box style={{ flex: 1, border: '1px solid #E3D3CE', borderRadius: 12, padding: 20, background: '#FFFFFF' }}>
+        <Text style={{ fontSize: 21, fontWeight: 'bold', color: '#8A221B', marginBottom: 10 }}>界面怎么使用状态</Text>
+        <Box style={{ background: '#2B1D1B', borderRadius: 10, padding: '12px 16px' }}>
+          {[
+            'val state by viewModel.state',
+            '    .collectAsStateWithLifecycle()',
+          ].map((line, i) => (
+            <Text key={i} style={{ fontSize: 15, lineHeight: 1.6, color: '#FBECE9', fontFamily: 'Arial' }}>{line}</Text>
+          ))}
+        </Box>
+        <Text style={{ fontSize: 16, color: '#5A4A47', lineHeight: 1.55, marginTop: 12 }}>页面只做两件事：把点击等事件交给 ViewModel；把状态画到屏幕上。</Text>
+        <Box style={{ height: 1, background: '#E3D3CE', margin: '12px 0' }} />
+        <Text style={{ fontSize: 19, fontWeight: 'bold', color: '#8A221B', marginBottom: 6 }}>这样设计的好处</Text>
+        {[
+          '逻辑与界面分离，ViewModel 可以单独做单元测试',
+          '状态只有一个来源，不会出现界面和数据对不上',
+          '页面切换或旋转屏幕时，状态不会丢失',
+        ].map((t) => (
+          <Box key={t} style={{ flexDirection: 'row', gap: 10, alignItems: 'flex-start', marginBottom: 4 }}>
+            <Text style={{ fontSize: 16, color: '#CF5A50', fontWeight: 'bold' }}>·</Text>
+            <Text style={{ fontSize: 16, color: '#5A4A47', lineHeight: 1.5 }}>{t}</Text>
+          </Box>
+        ))}
+      </Box>
+    </Box>
+  </Box>
+
+  <Box style={{ position: 'absolute', bottom: 12, left: 48, right: 48, flexDirection: 'row', justifyContent: 'space-between' }}>
+    <Text style={{ fontSize: 14, color: '#9A8C88' }}>校园设备巡检 App · 期末答辩</Text>
+    <Text style={{ fontSize: 15, color: '#C8181C', fontWeight: 'bold' }}>05</Text>
+  </Box>
+</Slide>

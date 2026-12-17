@@ -12,4 +12,5 @@
 local.properties
 # 构建缓存与图片附属文件（非交付物）
 .slidep/
+.cache/
 *.miora

@@ -1,0 +1,46 @@
+<Slide style={{ width: '1280px', height: '720px', background: '#FFFFFF', padding: '0px', fontFamily: 'Arial', eaFontFamily: 'Microsoft YaHei' }}>
+  <Box style={{ position: 'absolute', top: 0, left: 0, width: 1280, height: 88, background: '#8A221B', flexDirection: 'row', alignItems: 'center', padding: '0 48px', justifyContent: 'space-between' }}>
+    <Box style={{ flexDirection: 'row', alignItems: 'center', gap: 16 }}>
+      <Box style={{ width: 6, height: 40, background: '#F6C9CE' }} />
+      <Text style={{ fontSize: 34, fontWeight: 'bold', color: '#FFFFFF' }}>流程五 · 轨迹记录与回看（重点）</Text>
+    </Box>
+    <Text style={{ fontSize: 15, color: '#F3CFCB' }}>11 / 轨迹</Text>
+  </Box>
+
+  <Box style={{ position: 'absolute', top: 106, left: 48, right: 48, height: 552, flexDirection: 'row', gap: 24 }}>
+    <Box style={{ width: 300, height: 500, border: '2px solid #C8181C', borderRadius: 14, padding: 8, background: '#FCF7F5', justifyContent: 'center', alignItems: 'center' }}>
+      <Image src="assets/track_line.png" style={{ width: 282, height: 484, objectFit: 'contain', borderRadius: 8 }} />
+    </Box>
+
+    <Box style={{ flex: 1, flexDirection: 'column' }}>
+      <Box style={{ flexDirection: 'row', gap: 12, marginBottom: 14 }}>
+        {[
+          ['32', '定位点数'], ['467 m', '巡检距离'], ['19:49', '记录时长'],
+        ].map((it) => (
+          <Box key={it[1]} style={{ flex: 1, height: 92, background: '#C8181C', borderRadius: 12, justifyContent: 'center', alignItems: 'center' }}>
+            <Text style={{ fontSize: 30, fontWeight: 'bold', color: '#FFFFFF' }}>{it[0]}</Text>
+            <Text style={{ fontSize: 14, color: '#F7DAD6', marginTop: 4 }}>{it[1]}</Text>
+          </Box>
+        ))}
+      </Box>
+      <Box style={{ border: '1px solid #E3D3CE', borderRadius: 12, padding: 16, background: '#FFFFFF' }}>
+        <Text style={{ fontSize: 19, fontWeight: 'bold', color: '#8A221B', marginBottom: 6 }}>实时绘制 · 保存 · 回看</Text>
+        <Text style={{ fontSize: 16, color: '#5A4A47', lineHeight: 1.55 }}>高德定位持续采集位置，地图上实时画出路线（起点绿、终点红），显示点数、距离、时长。结束可保存、导出 CSV；已保存轨迹支持打开回看与删除。</Text>
+      </Box>
+      <Box style={{ marginTop: 12, border: '1px solid #E3D3CE', borderRadius: 12, padding: 14, background: '#FCF7F5', flexDirection: 'row', gap: 14, alignItems: 'center' }}>
+        <Box style={{ width: 92, height: 66, borderRadius: 8, overflow: 'hidden' }}>
+          <Image src="assets/replay.png" style={{ width: 92, height: 66, objectFit: 'cover' }} />
+        </Box>
+        <Text style={{ fontSize: 15, color: '#5A4A47', lineHeight: 1.55, flex: 1 }}>回看列表列出每条轨迹的点数与时长，可回看、可删除。</Text>
+      </Box>
+      <Box style={{ marginTop: 12, height: 58, background: '#FBE6E6', borderRadius: 10, justifyContent: 'center', padding: '0 16px' }}>
+        <Text style={{ fontSize: 14, color: '#8A221B', lineHeight: 1.5 }}>实现：高德定位每次回调追加一个点并按时间存入 Room；距离为相邻两点球面距离的累加。坐标采用 GCJ-02，与底图一致。</Text>
+      </Box>
+    </Box>
+  </Box>
+
+  <Box style={{ position: 'absolute', bottom: 12, left: 48, right: 48, flexDirection: 'row', justifyContent: 'space-between' }}>
+    <Text style={{ fontSize: 14, color: '#9A8C88' }}>校园设备巡检 App · 期末答辩</Text>
+    <Text style={{ fontSize: 15, color: '#C8181C', fontWeight: 'bold' }}>12</Text>
+  </Box>
+</Slide>

@@ -1,0 +1,71 @@
+<Slide style={{ width: '1280px', height: '720px', background: '#FFFFFF', padding: '0px', fontFamily: 'Arial', eaFontFamily: 'Microsoft YaHei' }}>
+  <Box style={{ position: 'absolute', top: 0, left: 0, width: 1280, height: 88, background: '#C8181C', flexDirection: 'row', alignItems: 'center', padding: '0 48px', justifyContent: 'space-between' }}>
+    <Box style={{ flexDirection: 'row', alignItems: 'center', gap: 16 }}>
+      <Box style={{ width: 6, height: 40, background: '#8A221B' }} />
+      <Text style={{ fontSize: 34, fontWeight: 'bold', color: '#FFFFFF' }}>核心机制二 · 数据存取与自动刷新</Text>
+    </Box>
+    <Text style={{ fontSize: 15, color: '#F3CFCB' }}>05 / 核心机制</Text>
+  </Box>
+
+  <Box style={{ position: 'absolute', top: 106, left: 48, width: 1184, height: 552, flexDirection: 'column' }}>
+    <Text style={{ fontSize: 19, color: '#5A4A47', lineHeight: 1.5, marginBottom: 14 }}>项目里有两类数据，走两条不同的通道；它们的共同点是都以 Flow 的形式交给界面。</Text>
+    <Box style={{ height: 500, flexDirection: 'row', gap: 24 }}>
+    <Box style={{ width: 580, flexDirection: 'column', gap: 14 }}>
+      <Text style={{ fontSize: 21, fontWeight: 'bold', color: '#8A221B' }}>两类数据，两条通道</Text>
+      {[
+        ['来自后端 · 实时查询', '设备信息', [
+          ['输入教室号'], ['Retrofit', '发 GET /devices'], ['Ktor', '返回 JSON'], ['解析成', '设备列表'],
+        ], '手机不保存设备数据，每次查询都向后端获取最新结果。'],
+        ['存在本机 · 离线可用', '巡检记录与轨迹', [
+          ['点击保存'], ['Repository', '接收调用'], ['Room', '写入 SQLite'], ['照片', '存入私有目录'],
+        ], '关机再打开仍然存在；删除记录时会一并清理照片文件。'],
+      ].map((blk) => (
+        <Box key={blk[1]} style={{ height: 218, border: '1px solid #E3D3CE', borderRadius: 12, padding: 18, background: '#FCF7F5', justifyContent: 'center', gap: 8 }}>
+          <Text style={{ fontSize: 14, fontWeight: 'bold', color: '#CF5A50' }}>{blk[0]}</Text>
+          <Text style={{ fontSize: 22, fontWeight: 'bold', color: '#2B1D1B' }}>{blk[1]}</Text>
+          <Box style={{ height: 54, flexDirection: 'row', alignItems: 'center' }}>
+            {blk[2].map((p, i) => (
+              <Box key={i} style={{ flexDirection: 'row', alignItems: 'center' }}>
+                <Box style={{ width: 114, height: 54, background: '#FFFFFF', border: '1px solid #E3D3CE', borderRadius: 8, justifyContent: 'center', alignItems: 'center', padding: '0 6px' }}>
+                  {p.map((t) => (
+                    <Text key={t} style={{ fontSize: 13, lineHeight: 1.3, color: p.length > 1 && t === p[0] ? '#C8181C' : '#5A4A47', fontWeight: p.length > 1 && t === p[0] ? 'bold' : 'normal', textAlign: 'center' }}>{t}</Text>
+                  ))}
+                </Box>
+                {i < 3 ? <Text style={{ width: 26, textAlign: 'center', fontSize: 18, color: '#CF5A50', fontWeight: 'bold' }}>→</Text> : null}
+              </Box>
+            ))}
+          </Box>
+          <Text style={{ fontSize: 15, color: '#6E5E5A', lineHeight: 1.5 }}>{blk[3]}</Text>
+        </Box>
+      ))}
+    </Box>
+
+    <Box style={{ width: 580, flexDirection: 'column', gap: 10 }}>
+      <Text style={{ fontSize: 21, fontWeight: 'bold', color: '#8A221B' }}>Flow：数据一变，界面自动刷新</Text>
+      {[
+        ['Room 数据表发生变化', '新增或删除一条巡检记录'],
+        ['DAO 返回 Flow', 'allRecords() 按时间倒序'],
+        ['Repository 原样转发', 'InspectionRepository.allRecords()'],
+        ['ViewModel 暴露 StateFlow', '历史页与统计页分别订阅'],
+        ['界面自动更新', '历史列表与统计数字立刻变化'],
+      ].map((it, i) => (
+        <Box key={it[0]} style={{ height: i < 4 ? 70 : 50, flexDirection: 'column', alignItems: 'center' }}>
+          <Box style={{ width: 580, height: 50, background: i === 4 ? '#C8181C' : '#FFFFFF', border: i === 4 ? 'none' : '1px solid #E3D3CE', borderRadius: 10, flexDirection: 'row', alignItems: 'center', padding: '0 18px', gap: 16 }}>
+            <Text style={{ width: 215, fontSize: 16, fontWeight: 'bold', color: i === 4 ? '#FFFFFF' : '#8A221B' }}>{it[0]}</Text>
+            <Text style={{ flex: 1, fontSize: 14, color: i === 4 ? '#F7DAD6' : '#7A6A66' }}>{it[1]}</Text>
+          </Box>
+          {i < 4 ? <Box style={{ width: 3, height: 14, marginTop: 3, background: '#CF5A50', borderRadius: 2 }} /> : null}
+        </Box>
+      ))}
+      <Box style={{ marginTop: 2, background: '#FBECE9', borderRadius: 10, padding: '10px 16px', borderLeft: '5px solid #C8181C' }}>
+        <Text style={{ fontSize: 15, color: '#8A221B', lineHeight: 1.5 }}>演示时保存一条记录，历史页与统计页立刻变化，就是这条链路在起作用。统计页再用 combine 把记录流与筛选条件组合，任一变化都会重新计算。</Text>
+      </Box>
+    </Box>
+    </Box>
+  </Box>
+
+  <Box style={{ position: 'absolute', bottom: 12, left: 48, right: 48, flexDirection: 'row', justifyContent: 'space-between' }}>
+    <Text style={{ fontSize: 14, color: '#9A8C88' }}>校园设备巡检 App · 期末答辩</Text>
+    <Text style={{ fontSize: 15, color: '#C8181C', fontWeight: 'bold' }}>06</Text>
+  </Box>
+</Slide>

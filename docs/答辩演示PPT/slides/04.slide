@@ -1,0 +1,47 @@
+<Slide style={{ width: '1280px', height: '720px', background: '#FFFFFF', padding: '0px', fontFamily: 'Arial', eaFontFamily: 'Microsoft YaHei' }}>
+  <Box style={{ position: 'absolute', top: 0, left: 0, width: 1280, height: 88, background: '#C8181C', flexDirection: 'row', alignItems: 'center', padding: '0 48px', justifyContent: 'space-between' }}>
+    <Box style={{ flexDirection: 'row', alignItems: 'center', gap: 16 }}>
+      <Box style={{ width: 6, height: 40, background: '#8A221B' }} />
+      <Text style={{ fontSize: 34, fontWeight: 'bold', color: '#FFFFFF' }}>技术选型一览</Text>
+    </Box>
+    <Text style={{ fontSize: 15, color: '#F3CFCB' }}>03 / 技术选型</Text>
+  </Box>
+
+  <Box style={{ position: 'absolute', top: 106, left: 48, right: 48, height: 552, flexDirection: 'column' }}>
+    <Text style={{ fontSize: 19, color: '#5A4A47', lineHeight: 1.5, marginBottom: 14 }}>八项核心技术撑起整个 App，每一项都在项目里承担明确的职责。</Text>
+
+    <Box style={{ height: 28, flexDirection: 'row', gap: 14, paddingLeft: 4 }}>
+      <Text style={{ width: 100, fontSize: 14, color: '#9A8C88' }}>类别</Text>
+      <Text style={{ width: 300, fontSize: 14, color: '#9A8C88' }}>技术</Text>
+      <Text style={{ flex: 1, fontSize: 14, color: '#9A8C88' }}>在本项目中的职责</Text>
+      <Text style={{ width: 380, fontSize: 14, color: '#9A8C88' }}>通俗理解</Text>
+    </Box>
+
+    <Box style={{ flexDirection: 'column', gap: 8 }}>
+      {[
+        ['语言', 'Kotlin', 'App 与后端全部用 Kotlin 编写', '语法简洁、防空指针，代码量更少'],
+        ['界面', 'Jetpack Compose + Material 3', '搭建全部页面、组件与页面间跳转', '描述界面长什么样，数据一变界面自动更新'],
+        ['状态', 'ViewModel + StateFlow', '每个页面一个，持有并暴露界面状态', '页面的「大脑」，数据变了就通知界面'],
+        ['依赖注入', 'Hilt', '自动创建并注入数据库、网络接口等对象', '需要什么对象就自动提供，不必手动创建'],
+        ['本地存储', 'Room + DataStore', '记录与轨迹存 Room，姓名与主题存 DataStore', '手机里的数据表与设置项，关机不丢'],
+        ['网络请求', 'Retrofit + OkHttp', '向后端查询教室设备信息', '把 HTTP 接口包装成一次函数调用'],
+        ['后端服务', 'Ktor', '运行在电脑上，提供 /devices 查询接口', '用 Kotlin 写的轻量 Web 服务'],
+        ['定位地图', '高德定位与地图 SDK', '实时定位，并在地图上绘制巡检轨迹', '国内可稳定使用的地图与定位服务'],
+      ].map((it) => (
+        <Box key={it[1]} style={{ height: 50, flexDirection: 'row', alignItems: 'center', gap: 14, border: '1px solid #E3D3CE', borderRadius: 10, padding: '0 4px', background: '#FFFFFF' }}>
+          <Box style={{ width: 100, height: 30, background: '#FBECE9', borderRadius: 8, justifyContent: 'center', alignItems: 'center' }}>
+            <Text style={{ fontSize: 14, fontWeight: 'bold', color: '#C8181C' }}>{it[0]}</Text>
+          </Box>
+          <Text style={{ width: 300, fontSize: 17, fontWeight: 'bold', color: '#8A221B' }}>{it[1]}</Text>
+          <Text style={{ flex: 1, fontSize: 15, color: '#5A4A47' }}>{it[2]}</Text>
+          <Text style={{ width: 380, fontSize: 15, color: '#9A8C88' }}>{it[3]}</Text>
+        </Box>
+      ))}
+    </Box>
+  </Box>
+
+  <Box style={{ position: 'absolute', bottom: 12, left: 48, right: 48, flexDirection: 'row', justifyContent: 'space-between' }}>
+    <Text style={{ fontSize: 14, color: '#9A8C88' }}>校园设备巡检 App · 期末答辩</Text>
+    <Text style={{ fontSize: 15, color: '#C8181C', fontWeight: 'bold' }}>04</Text>
+  </Box>
+</Slide>
