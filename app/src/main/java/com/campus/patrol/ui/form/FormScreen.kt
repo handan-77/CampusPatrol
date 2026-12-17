@@ -99,6 +99,7 @@ fun FormScreen(
     val photos by viewModel.photos.collectAsStateWithLifecycle()
     val inspector by viewModel.inspector.collectAsStateWithLifecycle()
     val saved by viewModel.saved.collectAsStateWithLifecycle()
+    val saving by viewModel.saving.collectAsStateWithLifecycle()
 
     var note by rememberSaveable { mutableStateOf("") }
     var importing by remember { mutableStateOf(false) }
@@ -232,14 +233,23 @@ fun FormScreen(
 
             Spacer(modifier = Modifier.height(24.dp))
             Button(
-                onClick = { viewModel.save(note.trim()) },
-                enabled = ready,
+                onClick = {
+                    when {
+                        inspector.isBlank() -> showMessage("请先到「设置」页填写巡检人姓名")
+                        note.isBlank() -> showMessage("请填写巡检备注，说明设备运行情况")
+                        else -> viewModel.save(note.trim())
+                    }
+                },
+                enabled = ready && !saving,
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(52.dp),
                 shape = MaterialTheme.shapes.large,
             ) {
-                Text(text = "保存巡检记录", style = MaterialTheme.typography.titleMedium)
+                Text(
+                    text = if (saving) "保存中…" else "保存巡检记录",
+                    style = MaterialTheme.typography.titleMedium,
+                )
             }
             Spacer(modifier = Modifier.height(24.dp))
         }
