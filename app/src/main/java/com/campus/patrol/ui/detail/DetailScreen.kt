@@ -4,6 +4,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -13,6 +14,8 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -43,6 +46,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil.compose.AsyncImage
 import com.campus.patrol.ui.components.InfoBanner
+import com.campus.patrol.model.InspectionRecord
 import com.campus.patrol.ui.components.PatrolScaffold
 import com.campus.patrol.ui.components.formatDateTime
 import java.io.File
@@ -51,11 +55,13 @@ import java.io.File
 @Composable
 fun DetailScreen(
     onBack: () -> Unit,
+    onOpenDetail: (Long) -> Unit = {},
     viewModel: DetailViewModel = hiltViewModel(),
 ) {
     val detail by viewModel.detail.collectAsStateWithLifecycle()
     val loading by viewModel.loading.collectAsStateWithLifecycle()
     val deleted by viewModel.deleted.collectAsStateWithLifecycle()
+    val empty by viewModel.empty.collectAsStateWithLifecycle()
 
     var previewPath by remember { mutableStateOf<String?>(null) }
     var showDeleteDialog by remember { mutableStateOf(false) }
@@ -64,7 +70,11 @@ fun DetailScreen(
         if (deleted) onBack()
     }
 
-    PatrolScaffold(title = "记录详情", onBack = onBack) { padding ->
+    PatrolScaffold(
+        title = "记录详情",
+        subtitle = if (viewModel.latestMode) "最近一条巡检记录" else null,
+        onBack = onBack,
+    ) { padding ->
         when {
             loading -> Box(
                 modifier = Modifier.padding(padding).fillMaxSize(),
@@ -170,7 +180,13 @@ fun DetailScreen(
             else -> Column(
                 modifier = Modifier.padding(padding).fillMaxSize().padding(16.dp),
             ) {
-                InfoBanner(text = "记录不存在，可能已经被删除。")
+                InfoBanner(
+                    text = if (empty) {
+                        "还没有巡检记录。先到「设备查询」选择设备并保存记录，再来这里查看。"
+                    } else {
+                        "记录不存在，可能已经被删除。"
+                    },
+                )
             }
         }
     }

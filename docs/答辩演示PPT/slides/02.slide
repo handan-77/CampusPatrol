@@ -1,0 +1,66 @@
+<Slide style={{ width: '1280px', height: '720px', background: '#FFFFFF', padding: '0px', fontFamily: 'Arial', eaFontFamily: 'Microsoft YaHei' }}>
+  <Box style={{ position: 'absolute', top: 0, left: 0, width: 1280, height: 88, background: '#C8181C', flexDirection: 'row', alignItems: 'center', padding: '0 48px', justifyContent: 'space-between' }}>
+    <Box style={{ flexDirection: 'row', alignItems: 'center', gap: 16 }}>
+      <Box style={{ width: 6, height: 40, background: '#8A221B' }} />
+      <Text style={{ fontSize: 34, fontWeight: 'bold', color: '#FFFFFF' }}>项目背景与目标</Text>
+    </Box>
+    <Text style={{ fontSize: 15, color: '#F3CFCB' }}>01 / 背景</Text>
+  </Box>
+
+  <Box style={{ position: 'absolute', top: 112, left: 48, right: 48, height: 540 }}>
+    <Text style={{ fontSize: 20, color: '#5A4A47', lineHeight: 1.5, marginBottom: 22 }}>把纸质、微信群报修登记的流程，做成一部手机就能完成巡检的工具。三处真实痛点，对应三个落地目标。</Text>
+
+    <Box style={{ flexDirection: 'row', gap: 24, height: 400 }}>
+      <Box style={{ flex: 1, flexDirection: 'column', gap: 16 }}>
+        <Box style={{ height: 44, background: '#FDF6F4', borderRadius: 10, justifyContent: 'center', paddingLeft: 20 }}>
+          <Text style={{ fontSize: 23, fontWeight: 'bold', color: '#8A221B' }}>现存痛点</Text>
+        </Box>
+        {[
+          ['01', '设备异常发现不及时', '投影、空调坏了没人第一时间知道'],
+          ['02', '纸质记录易丢难汇总', '巡检记录写在纸上，事后无法统计'],
+          ['03', '漏检与否事后说不清', '走过哪些地方没有凭据，责任难界定'],
+        ].map((it) => (
+          <Box key={it[0]} style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 16, border: '1px solid #E3D3CE', borderRadius: 12, padding: '0 20px', background: '#FFFFFF' }}>
+            <Text style={{ fontSize: 30, fontWeight: 'bold', color: '#C8181C' }}>{it[0]}</Text>
+            <Box style={{ gap: 6 }}>
+              <Text style={{ fontSize: 23, fontWeight: 'bold', color: '#2B1D1B' }}>{it[1]}</Text>
+              <Text style={{ fontSize: 16, color: '#9A8C88' }}>{it[2]}</Text>
+            </Box>
+          </Box>
+        ))}
+      </Box>
+
+      <Box style={{ width: 56, justifyContent: 'center', alignItems: 'center' }}>
+        <Text style={{ fontSize: 40, color: '#CF5A50', fontWeight: 'bold' }}>→</Text>
+      </Box>
+
+      <Box style={{ flex: 1, flexDirection: 'column', gap: 16 }}>
+        <Box style={{ height: 44, background: '#C8181C', borderRadius: 10, justifyContent: 'center', paddingLeft: 20 }}>
+          <Text style={{ fontSize: 23, fontWeight: 'bold', color: '#FFFFFF' }}>对应目标</Text>
+        </Box>
+        {[
+          ['01', '移动端快速查询设备', '输入教室号即列出全部设备与状态'],
+          ['02', '表单加照片留证', '巡检单 + 现场照片存入本地数据库'],
+          ['03', '地图轨迹可回看', '定位记录巡检路线，支持保存与导出'],
+        ].map((it) => (
+          <Box key={it[0]} style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 16, border: '1px solid #E3D3CE', borderRadius: 12, padding: '0 20px', background: '#FCF7F5' }}>
+            <Text style={{ fontSize: 30, fontWeight: 'bold', color: '#C8181C' }}>{it[0]}</Text>
+            <Box style={{ gap: 6 }}>
+              <Text style={{ fontSize: 23, fontWeight: 'bold', color: '#2B1D1B' }}>{it[1]}</Text>
+              <Text style={{ fontSize: 16, color: '#9A8C88' }}>{it[2]}</Text>
+            </Box>
+          </Box>
+        ))}
+      </Box>
+    </Box>
+
+    <Box style={{ marginTop: 22, height: 56, background: '#FBECE9', borderRadius: 10, justifyContent: 'center', paddingLeft: 24, borderLeft: '5px solid #C8181C' }}>
+      <Text style={{ fontSize: 21, color: '#8A221B', fontWeight: 'bold' }}>每一条目标都落到了实际功能上，下面逐个演示。</Text>
+    </Box>
+  </Box>
+
+  <Box style={{ position: 'absolute', bottom: 12, left: 48, right: 48, flexDirection: 'row', justifyContent: 'space-between' }}>
+    <Text style={{ fontSize: 14, color: '#9A8C88' }}>校园设备巡检 App · 期末答辩</Text>
+    <Text style={{ fontSize: 15, color: '#C8181C', fontWeight: 'bold' }}>02</Text>
+  </Box>
+</Slide>

@@ -8,6 +8,8 @@ import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.net.ConnectException
+import java.net.SocketTimeoutException
 
 /** 网络四态单测：用假 API 注入，不依赖真实网络 */
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -38,7 +40,7 @@ class DeviceRepositoryTest {
     }
 
     @Test
-    fun `query failure maps to Error with message`() = runTest {
+    fun `query failure maps to Error with friendly message`() = runTest {
         val api = object : DeviceApi {
             override suspend fun query(room: String): List<Device> = throw RuntimeException("网络断了")
             override suspend fun getById(id: String) = device(id)
@@ -46,7 +48,30 @@ class DeviceRepositoryTest {
         val repo = DeviceRepository(api)
         val state = repo.query("教一-101")
         assertTrue(state is UiState.Error)
-        assertEquals("网络断了", (state as UiState.Error).message)
+        // 失败态不暴露底层英文异常，只给中文提示
+        assertEquals("查询失败，请稍后重试", (state as UiState.Error).message)
+    }
+
+    @Test
+    fun `connection refused shows backend hint`() = runTest {
+        val api = object : DeviceApi {
+            override suspend fun query(room: String): List<Device> =
+                throw ConnectException("failed to connect to /10.0.2.2 (port 8080)")
+            override suspend fun getById(id: String) = device(id)
+        }
+        val state = DeviceRepository(api).query("教一-101") as UiState.Error
+        assertEquals("连接不上服务，请确认后端已启动后重试", state.message)
+    }
+
+    @Test
+    fun `timeout shows backend hint`() = runTest {
+        val api = object : DeviceApi {
+            override suspend fun query(room: String): List<Device> =
+                throw SocketTimeoutException("failed to connect after 10000ms")
+            override suspend fun getById(id: String) = device(id)
+        }
+        val state = DeviceRepository(api).query("教一-101") as UiState.Error
+        assertEquals("连接超时，请确认后端服务已启动后重试", state.message)
     }
 
     @Test

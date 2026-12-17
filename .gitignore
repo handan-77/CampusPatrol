@@ -10,3 +10,10 @@
 .externalNativeBuild
 .cxx
 local.properties
+# 构建缓存与图片附属文件（非交付物）
+.slidep/
+.cache/
+*.miora
+build.pptx
+# Office 打开文件时产生的临时锁文件
+~$*

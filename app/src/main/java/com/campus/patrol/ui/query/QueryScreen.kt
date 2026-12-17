@@ -48,6 +48,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.campus.patrol.model.Device
 import com.campus.patrol.model.UiState
+import com.campus.patrol.ui.components.InfoBanner
 import com.campus.patrol.ui.components.PatrolScaffold
 import com.campus.patrol.ui.components.StatusChip
 
@@ -62,6 +63,7 @@ private val sampleRooms = listOf("教一-101", "教二-201", "教三-301")
 fun QueryScreen(
     onBack: () -> Unit,
     onOpenForm: (String) -> Unit,
+    pickForForm: Boolean = false,
     viewModel: QueryViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -76,7 +78,11 @@ fun QueryScreen(
         viewModel.query(keyword)
     }
 
-    PatrolScaffold(title = "设备查询", onBack = onBack) { padding ->
+    PatrolScaffold(
+        title = if (pickForForm) "巡检表单" else "设备查询",
+        subtitle = if (pickForForm) "先选择要巡检的设备" else null,
+        onBack = onBack,
+    ) { padding ->
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -84,6 +90,10 @@ fun QueryScreen(
                 .padding(horizontal = 16.dp),
         ) {
             Spacer(modifier = Modifier.height(12.dp))
+            if (pickForForm) {
+                InfoBanner(text = "先输入教室号并选择一台设备，进入后填写备注、拍照并保存巡检记录。")
+                Spacer(modifier = Modifier.height(12.dp))
+            }
             OutlinedTextField(
                 value = input,
                 onValueChange = { input = it },

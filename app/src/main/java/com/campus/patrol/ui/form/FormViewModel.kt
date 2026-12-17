@@ -12,6 +12,7 @@ import com.campus.patrol.model.Photo
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
@@ -31,6 +32,9 @@ class FormViewModel @Inject constructor(
     val deviceLoading = MutableStateFlow(true)
     val photos = MutableStateFlow<List<Photo>>(emptyList())
     val saved = MutableStateFlow(false)
+    /** 正在写入数据库：按钮据此禁用，避免连点生成重复记录 */
+    private val _saving = MutableStateFlow(false)
+    val saving: StateFlow<Boolean> = _saving.asStateFlow()
 
     /** 当前巡检人姓名（本机设置），保存时写入记录 */
     val inspector: StateFlow<String> = userPrefs.inspector.stateIn(
@@ -59,13 +63,19 @@ class FormViewModel @Inject constructor(
     }
 
     fun save(note: String) = viewModelScope.launch {
+        if (_saving.value) return@launch          // 防重复提交
         val d = device.value ?: return@launch
-        val inspector = userPrefs.inspector.first()
-        val record = InspectionRecord(
-            deviceId = d.id, deviceName = d.name, room = d.room,
-            address = d.location, inspector = inspector, note = note,
-        )
-        inspectionRepo.save(record, photos.value)
-        saved.value = true
+        _saving.value = true
+        try {
+            val inspector = userPrefs.inspector.first()
+            val record = InspectionRecord(
+                deviceId = d.id, deviceName = d.name, room = d.room,
+                address = d.location, inspector = inspector, note = note,
+            )
+            inspectionRepo.save(record, photos.value)
+            saved.value = true
+        } finally {
+            _saving.value = false
+        }
     }
 }

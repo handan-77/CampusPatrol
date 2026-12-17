@@ -1,0 +1,45 @@
+<Slide style={{ width: '1280px', height: '720px', background: '#FFFFFF', padding: '0px', fontFamily: 'Arial', eaFontFamily: 'Microsoft YaHei' }}>
+  <Box style={{ position: 'absolute', top: 0, left: 0, width: 1280, height: 88, background: '#C8181C', flexDirection: 'row', alignItems: 'center', padding: '0 48px', justifyContent: 'space-between' }}>
+    <Box style={{ flexDirection: 'row', alignItems: 'center', gap: 16 }}>
+      <Box style={{ width: 6, height: 40, background: '#8A221B' }} />
+      <Text style={{ fontSize: 34, fontWeight: 'bold', color: '#FFFFFF', eaFontFamily: 'Microsoft YaHei' }}>流程二 · 巡检表单与拍照</Text>
+    </Box>
+    <Text style={{ fontSize: 15, color: '#F3CFCB' }}>08 / 表单</Text>
+  </Box>
+
+  <Box style={{ position: 'absolute', top: 110, left: 48, right: 48, height: 548, flexDirection: 'row', gap: 28 }}>
+    <Box style={{ width: 246, height: 520, border: '1px solid #E3D3CE', borderRadius: 14, padding: 8, background: '#FCF7F5', justifyContent: 'center', alignItems: 'center' }}>
+      <Image src="assets/form.png" style={{ width: 228, height: 506, objectFit: 'contain', borderRadius: 8 }} />
+    </Box>
+
+    <Box style={{ flex: 1, flexDirection: 'column' }}>
+      <Text style={{ fontSize: 19, color: '#5A4A47', lineHeight: 1.5, marginBottom: 14 }}>设备信息自动带出，不用重填。巡检人一栏来自设置页，体现了两个页面之间的数据打通。</Text>
+      <Box style={{ flexDirection: 'column', gap: 11 }}>
+        {[
+          ['设备自动带入', '设备名、编号、教室、位置随设备 ID 带出'],
+          ['巡检人姓名联动', '设置页保存的姓名自动填好，不用每次输入'],
+          ['备注 200 字', '现场情况可文字记录，限 200 字'],
+          ['拍照 / 相册最多 3 张', '现场拍照或从相册选图，可预览、可删除'],
+        ].map((it, i) => (
+          <Box key={it[0]} style={{ height: 74, flexDirection: 'row', alignItems: 'center', gap: 16, border: '1px solid #E3D3CE', borderRadius: 10, padding: '0 18px', background: i === 1 ? '#FBECE9' : '#FFFFFF' }}>
+            <Box style={{ width: 32, height: 32, borderRadius: 8, background: i === 1 ? '#C8181C' : '#CF5A50', justifyContent: 'center', alignItems: 'center' }}>
+              <Text style={{ fontSize: 16, color: '#FFFFFF', fontWeight: 'bold' }}>{i + 1}</Text>
+            </Box>
+            <Box style={{ gap: 4 }}>
+              <Text style={{ fontSize: 21, fontWeight: 'bold', color: '#2B1D1B' }}>{it[0]}</Text>
+              <Text style={{ fontSize: 15, color: '#9A8C88' }}>{it[1]}</Text>
+            </Box>
+          </Box>
+        ))}
+      </Box>
+      <Box style={{ marginTop: 16, height: 58, background: '#FBECE9', borderRadius: 10, justifyContent: 'center', padding: '0 18px', borderLeft: '5px solid #C8181C' }}>
+        <Text style={{ fontSize: 16, color: '#8A221B', lineHeight: 1.5 }}>实现：设备 ID 经导航参数传入；保存前校验巡检人与备注、写入期间禁用按钮防重；相机与相册走 ActivityResultContracts。</Text>
+      </Box>
+    </Box>
+  </Box>
+
+  <Box style={{ position: 'absolute', bottom: 12, left: 48, right: 48, flexDirection: 'row', justifyContent: 'space-between' }}>
+    <Text style={{ fontSize: 14, color: '#9A8C88' }}>校园设备巡检 App · 期末答辩</Text>
+    <Text style={{ fontSize: 15, color: '#C8181C', fontWeight: 'bold' }}>09</Text>
+  </Box>
+</Slide>

@@ -1,0 +1,64 @@
+<Slide style={{ width: '1280px', height: '720px', background: '#FFFFFF', padding: '0px', fontFamily: 'Arial', eaFontFamily: 'Microsoft YaHei' }}>
+  <Box style={{ position: 'absolute', top: 0, left: 0, width: 1280, height: 88, background: '#C8181C', flexDirection: 'row', alignItems: 'center', padding: '0 48px', justifyContent: 'space-between' }}>
+    <Box style={{ flexDirection: 'row', alignItems: 'center', gap: 16 }}>
+      <Box style={{ width: 6, height: 40, background: '#8A221B' }} />
+      <Text style={{ fontSize: 34, fontWeight: 'bold', color: '#FFFFFF', eaFontFamily: 'Microsoft YaHei' }}>流程一 · 设备查询四态</Text>
+    </Box>
+    <Text style={{ fontSize: 15, color: '#F3CFCB' }}>07 / 查询</Text>
+  </Box>
+
+  <Box style={{ position: 'absolute', top: 110, left: 48, right: 48, height: 548, flexDirection: 'row', gap: 28 }}>
+    <Box style={{ width: 246, height: 520, border: '1px solid #E3D3CE', borderRadius: 14, padding: 8, background: '#FCF7F5', flexDirection: 'column', gap: 6 }}>
+      <Box style={{ flexDirection: 'row', gap: 6 }}>
+        <Box style={{ width: 112, alignItems: 'center', gap: 2 }}>
+          <Image src="assets/query_loading.png" style={{ width: 110, height: 226, objectFit: 'contain', borderRadius: 6 }} />
+          <Text style={{ fontSize: 12, color: '#8A221B' }}>加载</Text>
+        </Box>
+        <Box style={{ width: 112, alignItems: 'center', gap: 2 }}>
+          <Image src="assets/query_result.png" style={{ width: 110, height: 226, objectFit: 'contain', borderRadius: 6 }} />
+          <Text style={{ fontSize: 12, color: '#8A221B' }}>成功</Text>
+        </Box>
+      </Box>
+      <Box style={{ flexDirection: 'row', gap: 6 }}>
+        <Box style={{ width: 112, alignItems: 'center', gap: 2 }}>
+          <Image src="assets/query_empty.png" style={{ width: 110, height: 226, objectFit: 'contain', borderRadius: 6 }} />
+          <Text style={{ fontSize: 12, color: '#8A221B' }}>空结果</Text>
+        </Box>
+        <Box style={{ width: 112, alignItems: 'center', gap: 2 }}>
+          <Image src="assets/query_error.png" style={{ width: 110, height: 226, objectFit: 'contain', borderRadius: 6 }} />
+          <Text style={{ fontSize: 12, color: '#8A221B' }}>失败</Text>
+        </Box>
+      </Box>
+    </Box>
+
+    <Box style={{ flex: 1, flexDirection: 'column' }}>
+      <Text style={{ fontSize: 19, color: '#5A4A47', lineHeight: 1.5, marginBottom: 14 }}>输入教室号如「教一-101」，列出该教室全部设备：名称、位置、类型、状态。四种状态覆盖真实场景，绝不白屏。</Text>
+      <Box style={{ flexDirection: 'column', gap: 11 }}>
+        {[
+          ['加载中', '查询中转圈，给出即时反馈', '#CF5A50', '1'],
+          ['成功', '查到数据，展示设备列表与状态标签', '#C8181C', '2'],
+          ['空结果', '未找到设备，明确提示而非空白', '#C8181C', '3'],
+          ['失败', '网络不通提示失败，提供重试入口', '#C8181C', '4'],
+        ].map((it) => (
+          <Box key={it[0]} style={{ height: 74, flexDirection: 'row', alignItems: 'center', gap: 16, border: '1px solid #E3D3CE', borderRadius: 10, padding: '0 18px', background: '#FFFFFF' }}>
+            <Box style={{ width: 34, height: 34, borderRadius: 34, background: it[2], justifyContent: 'center', alignItems: 'center' }}>
+              <Text style={{ fontSize: 18, color: '#FFFFFF', fontWeight: 'bold' }}>{it[3]}</Text>
+            </Box>
+            <Box style={{ gap: 4 }}>
+              <Text style={{ fontSize: 21, fontWeight: 'bold', color: '#2B1D1B' }}>{it[0]}</Text>
+              <Text style={{ fontSize: 15, color: '#9A8C88' }}>{it[1]}</Text>
+            </Box>
+          </Box>
+        ))}
+      </Box>
+      <Box style={{ marginTop: 16, height: 58, background: '#FBECE9', borderRadius: 10, justifyContent: 'center', padding: '0 18px', borderLeft: '5px solid #C8181C' }}>
+        <Text style={{ fontSize: 16, color: '#8A221B', lineHeight: 1.5 }}>实现：Retrofit → GET /devices → UiState 四态，界面用 when 分别渲染；失败态映射中文提示并保留重试。</Text>
+      </Box>
+    </Box>
+  </Box>
+
+  <Box style={{ position: 'absolute', bottom: 12, left: 48, right: 48, flexDirection: 'row', justifyContent: 'space-between' }}>
+    <Text style={{ fontSize: 14, color: '#9A8C88' }}>校园设备巡检 App · 期末答辩</Text>
+    <Text style={{ fontSize: 15, color: '#C8181C', fontWeight: 'bold' }}>08</Text>
+  </Box>
+</Slide>

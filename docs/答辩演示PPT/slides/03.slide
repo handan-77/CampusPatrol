@@ -1,0 +1,57 @@
+<Slide style={{ width: '1280px', height: '720px', background: '#FFFFFF', padding: '0px', fontFamily: 'Arial', eaFontFamily: 'Microsoft YaHei' }}>
+  <Box style={{ position: 'absolute', top: 0, left: 0, width: 1280, height: 88, background: '#7A1B16', flexDirection: 'row', alignItems: 'center', padding: '0 48px', justifyContent: 'space-between' }}>
+    <Box style={{ flexDirection: 'row', alignItems: 'center', gap: 16 }}>
+      <Box style={{ width: 6, height: 40, background: '#8A221B' }} />
+      <Text style={{ fontSize: 34, fontWeight: 'bold', color: '#FFFFFF' }}>技术架构</Text>
+    </Box>
+    <Text style={{ fontSize: 15, color: '#F3CFCB' }}>02 / 架构</Text>
+  </Box>
+
+  <Box style={{ position: 'absolute', top: 108, left: 48, right: 48, height: 548, flexDirection: 'row', gap: 28 }}>
+    <Box style={{ flex: 1, flexDirection: 'column', gap: 12 }}>
+      {[
+        ['UI 层', 'Jetpack Compose · Material 3', '八个页面全部声明式搭建，统一导航与公共组件', '#7A1B16'],
+        ['状态层', 'ViewModel · StateFlow', '每个页面一个 ViewModel，持有并暴露界面状态', '#8A221B'],
+        ['仓库层', '设备 / 巡检 / 轨迹 Repository', '统一数据入口，界面不关心数据来自网络还是本地', '#9E2C25'],
+        ['数据层', 'Room · Retrofit · DataStore', '本地数据库 / 网络接口 / 偏好设置', '#C8181C'],
+      ].map((it) => (
+        <Box key={it[0]} style={{ flex: 1, flexDirection: 'row', alignItems: 'center', background: it[3], borderRadius: 12, padding: '0 24px' }}>
+          <Text style={{ fontSize: 25, fontWeight: 'bold', color: '#FFFFFF', width: 130 }}>{it[0]}</Text>
+          <Box style={{ gap: 6, flex: 1 }}>
+            <Text style={{ fontSize: 22, fontWeight: 'bold', color: '#FFFFFF' }}>{it[1]}</Text>
+            <Text style={{ fontSize: 15, color: '#F9E4E1' }}>{it[2]}</Text>
+          </Box>
+        </Box>
+      ))}
+
+      <Box style={{ height: 64, background: '#FDF6F4', borderRadius: 10, justifyContent: 'center', padding: '0 18px', borderLeft: '5px solid #7A1B16' }}>
+        <Text style={{ fontSize: 16, color: '#8A221B', lineHeight: 1.5 }}>调用方向自上而下：界面 → 状态 → 仓库 → 数据；数据以 Flow 自下而上回流，界面随之刷新。</Text>
+      </Box>
+    </Box>
+
+    <Box style={{ width: 320, flexDirection: 'column', gap: 14 }}>
+      <Box style={{ flex: 1, border: '1px solid #E3D3CE', borderRadius: 12, padding: 22, background: '#FCF7F5', gap: 10 }}>
+        <Text style={{ fontSize: 23, fontWeight: 'bold', color: '#8A221B' }}>高德定位 SDK</Text>
+        <Text style={{ fontSize: 16, color: '#5A4A47', lineHeight: 1.55 }}>国内真机没有谷歌服务，定位改用高德 SDK，直接得到 GCJ-02 坐标，与底图坐标系一致。</Text>
+        <Box style={{ marginTop: 'auto', background: '#FBECE9', borderRadius: 8, padding: '8px 14px' }}>
+          <Text style={{ fontSize: 15, color: '#7A1B16' }}>AMapLocationClient · 纯 GPS 模式</Text>
+        </Box>
+      </Box>
+      <Box style={{ flex: 1, border: '1px solid #E3D3CE', borderRadius: 12, padding: 22, background: '#FCF7F5', gap: 10 }}>
+        <Text style={{ fontSize: 23, fontWeight: 'bold', color: '#8A221B' }}>Ktor 后端服务</Text>
+        <Text style={{ fontSize: 16, color: '#5A4A47', lineHeight: 1.55 }}>用 Kotlin 编写的轻量 Web 服务，运行在电脑上，负责设备信息的查询接口。</Text>
+        <Box style={{ marginTop: 'auto', background: '#FBECE9', borderRadius: 8, padding: '8px 14px' }}>
+          <Text style={{ fontSize: 15, color: '#7A1B16' }}>GET /devices · 返回 JSON</Text>
+        </Box>
+      </Box>
+      <Box style={{ height: 66, background: '#F4C4C9', borderRadius: 12, justifyContent: 'center', padding: '0 20px' }}>
+        <Text style={{ fontSize: 17, color: '#2B1D1B', lineHeight: 1.5, fontWeight: 'bold' }}>分层的意义：界面不关心数据来源，替换实现时只需修改仓库层。</Text>
+      </Box>
+    </Box>
+  </Box>
+
+  <Box style={{ position: 'absolute', bottom: 12, left: 48, right: 48, flexDirection: 'row', justifyContent: 'space-between' }}>
+    <Text style={{ fontSize: 14, color: '#9A8C88' }}>校园设备巡检 App · 期末答辩</Text>
+    <Text style={{ fontSize: 15, color: '#7A1B16', fontWeight: 'bold' }}>03</Text>
+  </Box>
+</Slide>

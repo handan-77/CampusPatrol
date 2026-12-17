@@ -1,0 +1,45 @@
+<Slide style={{ width: '1280px', height: '720px', background: '#7A1B16', padding: '0px', fontFamily: 'Arial', eaFontFamily: 'Microsoft YaHei', position: 'relative' }}>
+  <Box style={{ position: 'absolute', top: 0, left: 0, width: 1280, height: 8, background: '#F6C9CE' }} />
+
+  <Box style={{ height: '100%', padding: '64px 72px', justifyContent: 'space-between' }}>
+    <Box style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
+      <Box style={{ width: 6, height: 34, background: '#F6C9CE' }} />
+      <Text style={{ fontSize: 20, color: '#F3CFCB', letterSpacing: 2 }}>分工与总结</Text>
+    </Box>
+
+    <Box style={{ flexDirection: 'row', gap: 28, height: 340 }}>
+      <Box style={{ flex: 1, background: '#C8181C', borderRadius: 16, padding: 28, gap: 16 }}>
+        <Text style={{ fontSize: 30, fontWeight: 'bold', color: '#FFFFFF' }}>申倩</Text>
+        <Text style={{ fontSize: 17, color: '#F7DAD6' }}>界面设计与演示 · 参与答疑</Text>
+        <Box style={{ height: 2, background: '#CF5A50', marginTop: 4 }} />
+        {['全部十个界面的设计与实现', '高德定位接入与轨迹绘制', '答辩演示与主讲'].map((t) => (
+          <Box key={t} style={{ flexDirection: 'row', gap: 10, alignItems: 'flex-start' }}>
+            <Text style={{ fontSize: 18, color: '#F6C9CE', fontWeight: 'bold' }}>·</Text>
+            <Text style={{ fontSize: 19, color: '#FFFFFF', lineHeight: 1.4 }}>{t}</Text>
+          </Box>
+        ))}
+      </Box>
+      <Box style={{ flex: 1, background: '#9E2C25', borderRadius: 16, padding: 28, gap: 16 }}>
+        <Text style={{ fontSize: 30, fontWeight: 'bold', color: '#FFFFFF' }}>刘名利</Text>
+        <Text style={{ fontSize: 17, color: '#F7DAD6' }}>数据与技术底层</Text>
+        <Box style={{ height: 2, background: '#CF5A50', marginTop: 4 }} />
+        {['数据模型与 Room 数据库', '网络接口与后端服务', '单元测试与联调验证'].map((t) => (
+          <Box key={t} style={{ flexDirection: 'row', gap: 10, alignItems: 'flex-start' }}>
+            <Text style={{ fontSize: 18, color: '#F6C9CE', fontWeight: 'bold' }}>·</Text>
+            <Text style={{ fontSize: 19, color: '#FFFFFF', lineHeight: 1.4 }}>{t}</Text>
+          </Box>
+        ))}
+      </Box>
+    </Box>
+
+    <Box style={{ height: 110, background: 'rgba(255,255,255,0.10)', borderRadius: 12, padding: '16px 24px', gap: 8 }}>
+      <Text style={{ fontSize: 18, color: '#FFFFFF', lineHeight: 1.5 }}>两处协作点（历史详情 / 轨迹回看）以文档约定接口，各写各层、无缝对接。</Text>
+      <Text style={{ fontSize: 18, color: '#FFFFFF', lineHeight: 1.5 }}>答疑由两人共同负责：界面与定位相关问题由申倩回答，数据、后端与测试相关问题由刘名利回答。</Text>
+    </Box>
+
+    <Box style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-end' }}>
+      <Text style={{ fontSize: 24, fontWeight: 'bold', color: '#FFFFFF' }}>演示完毕，谢谢各位老师。</Text>
+      <Text style={{ fontSize: 15, color: '#F3CFCB' }}>2026.12</Text>
+    </Box>
+  </Box>
+</Slide>

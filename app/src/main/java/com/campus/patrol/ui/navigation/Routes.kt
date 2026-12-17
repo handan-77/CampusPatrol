@@ -6,6 +6,8 @@ package com.campus.patrol.ui.navigation
 object Routes {
     const val HOME = "home"
     const val QUERY = "query"
+    /** 从首页“巡检表单”入口进入的选设备页，与普通设备查询共用界面但带引导 */
+    const val QUERY_PICK = "query_pick"
     const val HISTORY = "history"
     const val TRACK = "track"
     const val STATS = "stats"
